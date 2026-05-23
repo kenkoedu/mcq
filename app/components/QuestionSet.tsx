@@ -29,16 +29,23 @@ export default function QuestionSet({
 
   return (
     <div>
-      <h3 className={`text-2xl text-shadow-md font-semibold border-b my-2`}>
+      <h3 className={`text-2xl text-shadow-md font-semibold border-b my-2 break-after-avoid`}>
         {title}
       </h3>
-      {sortedQuestions.map((question, index) => (
-        <QuestionCard
+      {sortedQuestions.map((question, index) => {
+        const card = <QuestionCard
           key={question.qId}
           question={question}
           index={index}
         />
-      ))}
+        const divider = <div className="divider m-1" />
+        return (
+          <>
+            {card}
+            {sortedQuestions.length - 1 !== index && divider}
+          </>
+        )
+      })}
     </div>
   );
 }

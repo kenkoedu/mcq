@@ -29,6 +29,7 @@ export interface Question {
   stIds?: number[];
   ans: string;
   hkPercent: number;
+  tikz?: string;
 }
 
 export interface Chapter {

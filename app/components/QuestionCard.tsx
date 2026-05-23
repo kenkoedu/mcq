@@ -2,8 +2,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import MarkdownRenderer from './MarkdownRenderer';
 import type { Question } from '~/types'; // Import Question type from the new types file
-import { FaCalendarAlt, FaHashtag, FaChartBar, FaCheck } from 'react-icons/fa'; // Import icons
+import { FaCalendarAlt, FaHashtag, FaChartBar, FaCheck, FaPrint, FaBan } from 'react-icons/fa'; // Import icons
 import { useDisplaySettings } from '~/contexts/DisplaySettingsContext'; // Import context hook
+import TikzJax from './TikzRenderer'; // Import the TikzRenderer component
 
 interface QuestionCardProps {
   index: number; // Added index prop to track question number
@@ -19,17 +20,28 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
 
   // Determine image suffix based on language
   const imageSuffix = i18n.language.startsWith('zh') ? 'c' : 'e'; // 'c' for Chinese, 'e' otherwise
+  const imgUrl = new URL(`../assets/images/questions/${question.qId}${imageSuffix}.png`, import.meta.url).href; // Construct image URL
 
   return (
-    <div className="relative bg-primary-content mb-1 p-2 break-inside-avoid"> {/* Added relative positioning */}
+    <div className="relative bg-primary-content break-inside-avoid"> {/* Added relative positioning */}
       <div className="flex flex-row ">
+        <label className="toggle toggle-xl text-base-content mr-2 no-print" >
+          <input type="checkbox" defaultChecked />
+          <div className="flex items-center justify-center">
+            <FaBan />
+          </div>
+          <div className="flex items-center justify-center">
+            <FaPrint />
+          </div>
+        </label>
         <div className="mr-2 font-semibold flex-none">{index + 1}.</div>
-        <div className="grow shadow-xl/20 rounded-md">
+        <div className="grow rounded-md">
+          {/* {question.hasImage && !question.tikz || i18n.language.startsWith('en') ? ( */}
           {question.hasImage || i18n.language.startsWith('en') ? (
             <img
-              src={`/mcq/images/questions/${question.qId}${imageSuffix}.png`} // Use dynamic suffix
+              src={imgUrl} // Use dynamic suffix
               alt={`Question ${question.qId}`}
-              className="max-w-full h-auto shadow-2xl rounded-md p-2" // Add styling as needed
+              className="max-w-full h-auto rounded-md p-2" // Add styling as needed
             />
           ) : (
             <div className="question-contents ps-2">
@@ -37,7 +49,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
               {question.isStatements && (
                 <ol className="list-[upper-roman] mb-4 space-y-1 ms-6">
                   {question.statements.map((statement, stmtIndex) => (
-                    <li key={stmtIndex}>
+                    <li key={stmtIndex} className='ps-4'>
                       <MarkdownRenderer>{statement}</MarkdownRenderer>
                     </li>
                   ))}
@@ -47,12 +59,16 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
                 <ol className="space-y-2 list-[upper-alpha] ms-10 mt-1 py-1">
                   {/* {console.log(question)} */}
                   {question.choices.map((choice, choiceIndex) => (
-                    <li key={choiceIndex}>
+                    <li key={choiceIndex} className='ps-8'>
                       <MarkdownRenderer>{choice}</MarkdownRenderer>
                     </li>
                   ))}
                 </ol>
               </div>
+              {/* {question.tikz}
+              {question.tikz && (
+                <TikzJax tikzCode={question.tikz} key={question.qId}/>
+              )} */}
             </div>
           )}
         </div>
