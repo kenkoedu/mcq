@@ -1,19 +1,15 @@
-import { Outlet, HashRouter } from "react-router"; // Import HashRouter
-
+import { Outlet } from "react-router"; // Removed HashRouter import
+import { Layout } from './components/Layout';
+import { ErrorBoundary as CustomErrorBoundary } from './components/ErrorBoundary';
 import "./app.css";
 import "./i18n";
 
-import { Layout } from './components/Layout';
-import { ErrorBoundary as CustomErrorBoundary } from './components/ErrorBoundary';
-
 export default function App() {
   return (
-    // Wrap the Layout with HashRouter
-    <HashRouter>
-      <Layout>
-        <Outlet />
-      </Layout>
-    </HashRouter>
+    // Removed HashRouter wrapper
+    <Layout>
+      <Outlet />
+    </Layout>
   );
 }
 
