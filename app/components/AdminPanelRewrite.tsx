@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { FaCloudUploadAlt, FaBook, FaTags, FaExchangeAlt } from 'react-icons/fa';
+import { useAuth } from '~/contexts/AuthContext';
 import QuestionUploadForm from './QuestionUploadForm';
 import QuestionTopicAssignmentTable from './QuestionTopicAssignmentTable';
 import TopicManager from './TopicManager';
@@ -9,30 +11,17 @@ import TextbookManager from './TextbookManager';
 import ChapterTopicManager from './ChapterTopicManager';
 import type { Topic } from '~/types';
 
-const ADMIN_PASSWORD = 'admin123';
-
 type TopicWithId = Topic & { id: string };
 
 type TabType = 'upload' | 'question-assignment' | 'topics' | 'textbooks';
 
 export default function AdminPanelRewrite() {
   const { t } = useTranslation();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const navigate = useNavigate();
+  const { isAdmin, loading } = useAuth();
   const [activeTab, setActiveTab] = useState<TabType>('upload');
   const [selectedTopic, setSelectedTopic] = useState<TopicWithId | null>(null);
   const [topicsStep, setTopicsStep] = useState<number>(1); // 1: Topics, 2: Subtopics
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
-      setIsAuthenticated(true);
-      setError('');
-    } else {
-      setError(t('error.generic.details', 'Invalid password'));
-    }
-  };
 
   const handleSelectTopic = useCallback((topic: TopicWithId) => {
     setSelectedTopic(topic);
@@ -46,36 +35,33 @@ export default function AdminPanelRewrite() {
     }
   };
 
-  if (!isAuthenticated) {
+  // Show loading while checking auth
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <span className="loading loading-spinner loading-lg" />
+          <p className="mt-4 text-lg">{t('pages.admin.loading', 'Loading...')}</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Redirect to home if not admin
+  if (!isAdmin) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen p-4">
-        <div className="w-full max-w-md p-8 space-y-8 bg-white rounded-lg shadow-md">
-          <h1 className="text-2xl font-bold text-center">{t('pages.admin.title')}</h1>
-
-          <form onSubmit={handleLogin} className="mt-8 space-y-6">
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="input input-bordered w-full mt-1"
-              />
-            </div>
-
-            {error && <p className="text-error text-sm">{error}</p>}
-
-            <div>
-              <button type="submit" className="btn btn-primary w-full">
-                Login
-              </button>
-            </div>
-          </form>
+        <div className="w-full max-w-md p-8 space-y-8 bg-white rounded-lg shadow-md text-center">
+          <h1 className="text-2xl font-bold">{t('pages.admin.title')}</h1>
+          <p className="text-error font-semibold">
+            {t('pages.admin.accessDenied', 'Access Denied')}
+          </p>
+          <p className="text-sm text-base-content/70">
+            {t('pages.admin.adminOnly', 'This page is only available to administrators.')}
+          </p>
+          <button onClick={() => navigate('/')} className="btn btn-primary w-full">
+            {t('pages.admin.backHome', 'Back to Home')}
+          </button>
         </div>
       </div>
     );

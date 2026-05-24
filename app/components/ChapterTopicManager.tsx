@@ -35,7 +35,7 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
 
   // Store edited chapter-topic mappings
   const [editedMappings, setEditedMappings] = useState<{
-    [key: string]: number[]; // key: `${tbId}_${cNum}`
+    [key: string]: number[]; // key: `${tbId}##${cNum}`
   }>({});
 
   const topicsCollectionRef = collection(db, 'topics');
@@ -79,7 +79,7 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
     chapterNum: number,
     selectedOptions: readonly SelectOption[],
   ) => {
-    const mappingKey = `${textbookId}_${chapterNum}`;
+    const mappingKey = `${textbookId}##${chapterNum}`;
     const selectedTopicIds = selectedOptions.map((o) => o.value);
 
     setEditedMappings((prev) => ({
@@ -99,11 +99,12 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
     setError(null);
     try {
       for (const [mappingKey, topicIds] of mappingEntries) {
-        const [textbookId, chapterNumStr] = mappingKey.split('_');
+        const [textbookId, chapterNumStr] = mappingKey.split('##');
         const chapterNum = parseInt(chapterNumStr, 10);
 
         // Find the textbook in local state
         const textbook = textbooks.find((tb) => tb.tbId === textbookId);
+        console.log(textbookId);
         if (!textbook) {
           console.warn(`Textbook ${textbookId} not found`);
           continue;
@@ -215,11 +216,12 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
           </h3>
 
           {currentTextbook.chapters.map((chapter) => {
-            const mappingKey = `${currentTextbook.tbId}_${chapter.cNum}`;
+            const mappingKey = `${currentTextbook.tbId}##${chapter.cNum}`;
             const currentTopicIds = editedMappings[mappingKey] ?? (chapter as ChapterWithTopics).tIds ?? [];
 
             return (
               <div key={`ch-${chapter.cNum}`} className="card bg-base-200 p-4 border-l-4 border-primary">
+                {currentTextbook.tbId}
                 <div className="space-y-4">
                   <div>
                     <h4 className="font-semibold">
