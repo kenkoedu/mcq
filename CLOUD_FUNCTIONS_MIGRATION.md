@@ -1,83 +1,110 @@
 # Cloud Functions Migration - User Account Creation
 
 ## Summary
-Migrated user account creation from client-side to Cloud Functions for improved security and scalability.
+Migrated user account creation from client-side to a **callable Cloud Function** for improved security and reliability.
+
+## How It Works
+
+1. User signs in with Firebase Auth (Google, Email, etc.)
+2. Client's `AuthContext` detects the new auth user
+3. `AuthContext` calls the `createUserProfile` Cloud Function
+4. Cloud Function:
+   - Checks if user profile already exists in Firestore
+   - Creates new user document with default "student" role if needed
+   - Returns success/failure response
+5. Client fetches the user profile from Firestore
 
 ## Changes Made
 
-### 1. Firebase Functions Setup
-- **Directory**: `/functions`
-- **Main Function**: `createUserOnSignUp` (src/index.ts)
-  - Listens to `auth.user().onCreate` events
-  - Automatically creates user document in "users" collection
-  - Sets default role as "student"
-  - Includes uid, email, displayName, and createdAt timestamp
+### 1. Firebase Cloud Function
+- **File**: `functions/src/index.ts`
+- **Function Name**: `createUserProfile`
+- **Type**: HTTPS Callable Function
+- **Runtime**: Node.js 20
+- **What it does**:
+  - Verifies caller is authenticated
+  - Creates/ensures user document in `users/{uid}` collection
+  - Sets default role: "student"
+  - Records creation timestamp
 
 ### 2. Client-Side Changes
 
 #### AuthContext.tsx
-- **Before**: Called `ensureUserExists()` to create user profile on first auth state change
-- **After**: Calls `getUserData()` to fetch existing user data only
-- User profile is now created server-side by Cloud Function
+- Now imports `getFunctions` and `httpsCallable` from Firebase
+- Calls `createUserProfile()` Cloud Function after user authenticates
+- Then fetches user data from Firestore (read-only)
 
 #### userService.ts
-- **Removed**: `ensureUserExists()` function (no longer needed)
-- **Kept**: `getUserData()` - fetches user data from Firestore
+- **Removed**: `ensureUserExists()` - no longer needed
+- **Kept**: `getUserData()` - fetches user data
 - **Kept**: `isAdmin()` - checks user role
 
-### 3. Configuration Files
+### 3. Configuration
+- **firebase.json**: Updated with functions configuration
+- **functions/package.json**: Uses firebase-functions v5, firebase-admin v12
+- **functions/tsconfig.json**: CommonJS module target for compatibility
 
-#### firebase.json
-- Added `functions` configuration
-- Runtime: Node.js 22
-- Source: `./functions`
+## Advantages of Callable Functions
 
-#### functions/package.json
-- Dependencies: firebase-admin (^12.0.0), firebase-functions (^5.1.0)
-- Build script: TypeScript to JavaScript compilation
-
-#### functions/tsconfig.json
-- Module: NodeNext
-- Target: ES2021
-- Configured for proper ESM module resolution
-
-## How It Works
-
-1. User signs in with Google/Email via Firebase Auth
-2. Firebase Auth triggers `auth.onCreate` event
-3. Cloud Function automatically runs:
-   - Creates new document in `users/{uid}` collection
-   - Sets default role to "student"
-   - Records creation timestamp
-4. Client fetches user data from Firestore (via `getUserData()`)
+✅ **More Reliable**: No permission issues like auth triggers  
+✅ **Explicit Control**: Function is called only when needed  
+✅ **Better Error Handling**: Client gets immediate feedback  
+✅ **Flexible**: Easy to add validation or business logic  
+✅ **Testable**: Can be tested locally easily  
 
 ## Deployment
 
-### Local Development
+### Build
 ```bash
 cd functions
 npm install
 npm run build
 ```
 
-### Deploy to Production
+### Deploy
 ```bash
 cd functions
 npm run deploy
 ```
 
-## Security Improvements
+### View Logs
+```bash
+npm run logs
+```
 
-- User profile creation now happens in trusted Cloud Function (server environment)
-- Client can no longer directly write to users collection
-- Firestore security rules should be updated to:
-  - Allow Cloud Function (service account) to write to users collection
-  - Allow users to read their own user document only
-  - Deny direct client writes
+## Testing Locally
 
-## Notes
+```bash
+cd functions
+npm run build
+firebase emulators:start --only functions,auth,firestore
+```
 
-- The Cloud Function runs with admin privileges
-- User data is created within 1 second of authentication
-- Existing users are not affected (function only runs on new signups)
-- All user creation logic is now centralized in the Cloud Function
+Then test signup in the app pointing to local emulator.
+
+## Security Recommendations
+
+### Firestore Rules
+After deployment, update security rules to prevent client writes:
+
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      // Allow users to read only their own profile
+      allow read: if request.auth.uid == uid;
+      
+      // Deny all direct client writes (admin/functions only)
+      allow write: if false;
+    }
+  }
+}
+```
+
+## Rollback
+
+If needed to revert:
+1. Keep the old `ensureUserExists()` function
+2. Update AuthContext to call it instead of Cloud Function
+3. Delete the Cloud Function or disable it

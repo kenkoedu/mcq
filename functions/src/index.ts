@@ -12,21 +12,49 @@ interface UserData {
   displayName: string;
 }
 
-export const createUserOnSignUp = functions.auth.user().onCreate(async (user) => {
+/**
+ * Callable function to create user profile on signup
+ * Called from client after Firebase Auth signup
+ */
+export const createUserProfile = functions.https.onCall(async (data, context) => {
+  // Verify user is authenticated
+  if (!context.auth) {
+    throw new functions.https.HttpsError("unauthenticated", "User must be authenticated");
+  }
+
+  const uid = context.auth.uid;
+  const email = context.auth.token.email || "";
+  const displayName = context.auth.token.name || email.split("@")[0] || "User";
+
   try {
+    // Check if user already exists
+    const userRef = db.collection("users").doc(uid);
+    const userSnap = await userRef.get();
+
+    if (userSnap.exists) {
+      functions.logger.info(`User profile already exists for ${uid}`);
+      return { success: true, message: "User profile already exists" };
+    }
+
+    // Create new user profile
     const userData: UserData = {
-      uid: user.uid,
-      email: user.email || "",
+      uid,
+      email,
       role: "student",
       createdAt: Date.now(),
-      displayName: user.displayName || user.email?.split("@")[0] || "User",
+      displayName,
     };
 
-    await db.collection("users").doc(user.uid).set(userData);
+    await userRef.set(userData);
+    functions.logger.info(`User profile created for ${uid}`);
 
-    functions.logger.info(`User profile created for ${user.uid}`, { structuredData: true });
+    return { success: true, message: "User profile created successfully" };
   } catch (error) {
-    functions.logger.error(`Error creating user profile for ${user.uid}:`, error);
-    throw new functions.https.HttpsError("internal", "Failed to create user profile");
+    functions.logger.error(`Error creating user profile for ${uid}:`, error);
+    throw new functions.https.HttpsError(
+      "internal",
+      "Failed to create user profile",
+      error as Error
+    );
   }
 });

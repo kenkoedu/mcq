@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { getAuth, onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { initializeApp } from 'firebase/app';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 import { getUserData } from '~/utils/userService';
 import type { UserData } from '~/utils/userService';
 
@@ -30,17 +31,22 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const functions = getFunctions(app);
 
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       
       if (currentUser) {
         try {
-          // Fetch user data from Firestore (created by Cloud Function)
+          // Call Cloud Function to create/ensure user profile exists
+          const createUserProfile = httpsCallable(functions, 'createUserProfile');
+          await createUserProfile({});
+          
+          // Fetch user data from Firestore
           const userData = await getUserData(currentUser.uid);
           setUserData(userData);
         } catch (err) {
-          console.error('Error loading user data:', err);
+          console.error('Error setting up user profile:', err);
           setUserData(null);
         }
       } else {

@@ -15,7 +15,7 @@
   },
   "functions": {
     "source": "functions",
-    "codebase": "default",
-    "runtime": "nodejs22"
+    "runtime": "nodejs20",
+    "codebase": "default"
   }
 }
