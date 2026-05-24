@@ -1,8 +1,15 @@
 import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
 
-admin.initializeApp();
-const db = admin.firestore();
+let db: FirebaseFirestore.Firestore;
+
+function getDb() {
+  if (!db) {
+    admin.initializeApp();
+    db = admin.firestore();
+  }
+  return db;
+}
 
 interface UserData {
   uid: string;
@@ -27,8 +34,10 @@ export const createUserProfile = functions.https.onCall(async (data, context) =>
   const displayName = context.auth.token.name || email.split("@")[0] || "User";
 
   try {
+    const database = getDb();
+    
     // Check if user already exists
-    const userRef = db.collection("users").doc(uid);
+    const userRef = database.collection("users").doc(uid);
     const userSnap = await userRef.get();
 
     if (userSnap.exists) {
