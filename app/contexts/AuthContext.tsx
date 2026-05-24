@@ -35,13 +35,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
-      
+
       if (currentUser) {
         try {
           // Call Cloud Function to create/ensure user profile exists
-          const createUserProfile = httpsCallable(functions, 'createUserProfile');
-          await createUserProfile({});
-          
+          // const createUserProfile = httpsCallable(functions, 'createUserProfile');
+          // await createUserProfile({});
+
           // Fetch user data from Firestore
           const userData = await getUserData(currentUser.uid);
           setUserData(userData);
@@ -52,7 +52,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       } else {
         setUserData(null);
       }
-      
+
       setLoading(false);
     });
 

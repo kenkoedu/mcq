@@ -43,10 +43,10 @@ export default function QuestionSet({
         />
         const divider = <div className="divider m-1" />
         return (
-          <>
+          <div key={question.qId} className="break-inside-avoid">
             {card}
             {sortedQuestions.length - 1 !== index && divider}
-          </>
+          </div>
         )
       })}
     </div>
