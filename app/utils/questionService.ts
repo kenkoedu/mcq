@@ -4,7 +4,7 @@ import {
   where,
   getDocs
 } from "firebase/firestore";
-import { db, questionsCollection } from "~/firebaseConfig";
+import { questionsCollection } from "~/firebaseConfig";
 import type { Question } from "~/types";
 
 /**

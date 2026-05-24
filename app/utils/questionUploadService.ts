@@ -1,5 +1,5 @@
 import { setDoc, doc } from "firebase/firestore";
-import { db, questionsCollection } from "~/firebaseConfig";
+import { db } from "~/firebaseConfig";
 import type { Question } from "~/types";
 
 /**
