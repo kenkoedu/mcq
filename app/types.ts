@@ -36,6 +36,7 @@ export interface Chapter {
   cNum: number;
   chTitleC: string; // Corrected field name for Chinese Title
   chTitleE: string; // Corrected field name for English Title
+  tIds?: number[]; // Optional: array of topic IDs this chapter covers
 }
 
 export interface Textbook {
