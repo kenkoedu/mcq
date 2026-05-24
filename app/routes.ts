@@ -2,8 +2,10 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
 export default [
   index("routes/home.tsx"),
+  route("login", "routes/login.tsx"),
   route("by-year", "routes/by-year.tsx"),
   route("by-topic", "routes/by-topic.tsx"),
   route("exercise-generator", "routes/exercise-generator.tsx"),
   route("admin", "routes/admin.tsx"),
+  route("question-management", "routes/question-management.tsx"),
 ] satisfies RouteConfig;

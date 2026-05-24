@@ -1,22 +1,28 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import MarkdownRenderer from './MarkdownRenderer';
 import type { Question } from '~/types'; // Import Question type from the new types file
-import { FaCalendarAlt, FaHashtag, FaChartBar, FaCheck, FaPrint, FaBan } from 'react-icons/fa'; // Import icons
+import { FaCalendarAlt, FaHashtag, FaChartBar, FaCheck, FaPrint, FaBan, FaEdit } from 'react-icons/fa'; // Import icons
 import { useDisplaySettings } from '~/contexts/DisplaySettingsContext'; // Import context hook
-import TikzJax from './TikzRenderer'; // Import the TikzRenderer component
+import { useAuth } from '~/contexts/AuthContext'; // Import auth context
+// import TikzJax from './TikzRenderer'; // Import the TikzRenderer component
+import EditQuestionModal from './EditQuestionModal'; // Import edit modal
 
 interface QuestionCardProps {
   index: number; // Added index prop to track question number
   question: Question;
+  onQuestionUpdate?: (updatedQuestion: Question) => void; // Callback when question is updated
 }
 
 const QuestionCard: React.FC<QuestionCardProps> = ({
   index,
   question,
+  onQuestionUpdate,
 }) => {
   const { i18n } = useTranslation(); // Get i18n instance
   const { showMetadata, showPercent, showAnswer } = useDisplaySettings(); // Use context hook
+  const { isAdmin } = useAuth(); // Get admin status
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false); // Edit modal state
 
   // Determine image suffix based on language
   const imageSuffix = i18n.language.startsWith('zh') ? 'c' : 'e'; // 'c' for Chinese, 'e' otherwise
@@ -24,6 +30,15 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
 
   return (
     <div className="relative bg-primary-content break-inside-avoid"> {/* Added relative positioning */}
+      <EditQuestionModal
+        question={question}
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        onSave={(updatedQuestion) => {
+          onQuestionUpdate?.(updatedQuestion);
+          setIsEditModalOpen(false);
+        }}
+      />
       <div className="flex flex-row ">
         <label className="toggle toggle-xl text-base-content mr-2 no-print" >
           <input type="checkbox" defaultChecked />
@@ -79,6 +94,16 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
           // Change items-end to items-stretch
           <div className="absolute bottom-2 right-2 flex flex-col items-stretch space-y-1"> {/* Added w-16 for a fixed container width, adjust as needed */}
             {/* Add w-full and justify-center to each badge */}
+            {isAdmin && (
+              <button
+                onClick={() => setIsEditModalOpen(true)}
+                className="btn btn-xs btn-outline btn-primary w-full justify-center no-print"
+                title="Edit this question"
+              >
+                <FaEdit className="h-3 w-3 mr-1" />
+                Edit
+              </button>
+            )}
             <div className="badge badge-outline w-full justify-center">
               <FaCalendarAlt className="h-3 w-3 mr-1" /> {/* Calendar Icon */}
               {question.year}

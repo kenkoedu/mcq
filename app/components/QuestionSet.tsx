@@ -5,12 +5,14 @@ interface QuestionSetProps {
   title?: string; // Optional title prop
   sortBy?: 'year-qnum' | 'hkPercent'; // Add sortBy prop
   questions?: Question[]; // Add optional questions prop for pre-filtered data
+  onQuestionUpdate?: (updatedQuestion: Question) => void; // Callback when question is updated
 }
 
 export default function QuestionSet({
   title = '', // Default title
   sortBy = 'year-qnum', // Default sort order
-  questions = [] // Rename prop for clarity
+  questions = [], // Rename prop for clarity
+  onQuestionUpdate
 }: QuestionSetProps) {
   const { t, i18n } = useTranslation(); // Get i18n instance
 
@@ -37,6 +39,7 @@ export default function QuestionSet({
           key={question.qId}
           question={question}
           index={index}
+          onQuestionUpdate={onQuestionUpdate}
         />
         const divider = <div className="divider m-1" />
         return (
