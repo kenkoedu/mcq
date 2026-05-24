@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { getAuth, onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { initializeApp } from 'firebase/app';
-import { ensureUserExists } from '~/utils/userService';
+import { getUserData } from '~/utils/userService';
 import type { UserData } from '~/utils/userService';
 
 interface AuthContextType {
@@ -36,12 +36,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       
       if (currentUser) {
         try {
-          // Ensure user exists in users collection, create if needed
-          const userData = await ensureUserExists(
-            currentUser.uid,
-            currentUser.email || '',
-            currentUser.displayName || undefined
-          );
+          // Fetch user data from Firestore (created by Cloud Function)
+          const userData = await getUserData(currentUser.uid);
           setUserData(userData);
         } catch (err) {
           console.error('Error loading user data:', err);
