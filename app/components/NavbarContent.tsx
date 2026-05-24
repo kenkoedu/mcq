@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FaCalendarAlt, FaTags, FaWrench, FaEye, FaUserShield, FaBars } from 'react-icons/fa';
 import { TbMath } from 'react-icons/tb';
 import { useDisplaySettings } from '~/contexts/DisplaySettingsContext';
+import LoginButton from './LoginButton';
 
 const NavbarContent = () => {
   const { t } = useTranslation();
@@ -48,7 +49,7 @@ const NavbarContent = () => {
               <li><Link to="/admin" className="flex items-center"><FaUserShield className="mr-2" />{t('navbar.admin', 'Admin')}</Link></li>
             </ul>
           </div>
-          <div className="navbar-end">
+          <div className="navbar-end gap-2">
             {/* Settings and Language - Keep these visible */}
             <ul className="menu menu-horizontal px-1 items-center text-xl">
               {/* Display Settings Dropdown */}
@@ -95,6 +96,9 @@ const NavbarContent = () => {
                 </label>
               </li>
             </ul>
+            
+            {/* Login Button */}
+            <LoginButton />
           </div>
         </div>
         {/* The rest of your page content would go here if Layout wasn't handling it */}

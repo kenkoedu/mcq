@@ -47,6 +47,21 @@
   themes: corporate2 --default
 }
 
+table,
+th,
+td {
+  border: 1px solid black;
+  border-collapse: collapse;
+}
+
+table thead {
+  display: none;
+}
+
+td {
+  padding: 0.2cm;
+}
+
 .question-contents {
   font-family: "Times New Roman", "PMingLiu", "Noto Serif HK", serif;
   font-size: 12pt;

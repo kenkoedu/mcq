@@ -2,6 +2,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Links, Meta, Scripts, ScrollRestoration } from 'react-router';
 import { DisplaySettingsProvider } from '~/contexts/DisplaySettingsContext';
+import { AuthProvider } from '~/contexts/AuthContext';
+import { TopicsProvider } from '~/contexts/TopicsContext';
 import NavbarContent from './NavbarContent'; // Import the separated NavbarContent
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -18,14 +20,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        <DisplaySettingsProvider>
-          <div className="no-print">
-            <NavbarContent />
-          </div>
-          {children}
-          <ScrollRestoration />
-          <Scripts />
-        </DisplaySettingsProvider>
+        <AuthProvider>
+          <TopicsProvider>
+            <DisplaySettingsProvider>
+              <div className="no-print">
+                <NavbarContent />
+              </div>
+              {children}
+              <ScrollRestoration />
+              <Scripts />
+            </DisplaySettingsProvider>
+          </TopicsProvider>
+        </AuthProvider>
       </body>
     </html>
   );
