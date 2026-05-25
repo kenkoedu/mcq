@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { db } from '~/firebaseConfig';
 import {
   collection,
@@ -27,6 +28,7 @@ type ViewMode = 'by-topic' | 'by-year' | 'full-table';
 export default function QuestionTopicAssignmentTable({
   t,
 }: QuestionTopicAssignmentTableProps) {
+  const { i18n } = useTranslation(); // Get i18n for language detection
   const [viewMode, setViewMode] = useState<ViewMode>('by-topic');
   const [questions, setQuestions] = useState<QuestionWithId[]>([]);
   const [topics, setTopics] = useState<TopicWithId[]>([]);
@@ -150,6 +152,11 @@ export default function QuestionTopicAssignmentTable({
       value: year,
       label: year.toString(),
     }));
+
+  // Helper function to generate Chinese question image URL
+  const getQuestionImageUrl = (qId: number): string => {
+    return new URL(`../assets/images/questions/${qId}c.png`, import.meta.url).href;
+  };
 
   const handleAssignmentChange = (questionId: string, selectedOptions: readonly SelectOption[]) => {
     const assignedTopicIds = selectedOptions.map((option) => option.value);
@@ -432,22 +439,24 @@ export default function QuestionTopicAssignmentTable({
                 {question.year}-P{question.paper}Q{question.qNum}
               </div>
               <div className="w-24 flex-shrink-0">
-                {question.fallback ? (
-                  <div className="relative group">
-                    <img
-                      src={question.fallback}
-                      alt={`Q${question.qNum}`}
-                      className="w-20 h-20 object-cover rounded border cursor-pointer"
-                    />
-                    <img
-                      src={question.fallback}
-                      alt={`Q${question.qNum} - Large`}
-                      className="hidden group-hover:block absolute left-0 top-0 w-80 h-auto z-20 border-2 border-primary shadow-lg rounded"
-                    />
-                  </div>
-                ) : (
-                  <span className="text-xs text-base-content/50">-</span>
-                )}
+                <div className="relative group">
+                  <img
+                    src={getQuestionImageUrl(question.qId)}
+                    alt={`Q${question.qNum}`}
+                    className="w-20 h-20 object-cover rounded border cursor-pointer"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                  <img
+                    src={getQuestionImageUrl(question.qId)}
+                    alt={`Q${question.qNum} - Large`}
+                    className="hidden group-hover:block absolute left-0 top-0 w-80 h-auto z-20 border-2 border-primary shadow-lg rounded"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                </div>
               </div>
               <div className="w-32 flex-shrink-0 text-sm">
                 {question.tId && question.tId.length > 0
