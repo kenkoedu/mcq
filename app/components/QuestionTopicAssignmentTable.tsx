@@ -99,6 +99,24 @@ export default function QuestionTopicAssignmentTable({
     fetchData();
   }, [fetchData]);
 
+  // Get filtered questions based on view mode and filters
+  const getFilteredQuestions = (): QuestionWithId[] => {
+    let filtered = questions;
+
+    if (viewMode === 'by-topic' && selectedTopic !== null) {
+      filtered = questions.filter((q) => q.tId && q.tId.includes(selectedTopic));
+    } else if (viewMode === 'by-year' && selectedYear !== null) {
+      filtered = questions.filter((q) => q.year === selectedYear);
+    }
+
+    return filtered.sort((a, b) => {
+      if (a.year !== b.year) return a.year - b.year;
+      return a.qNum - b.qNum;
+    });
+  };
+
+  const filteredQuestions = getFilteredQuestions();
+
   // Intersection observer for lazy loading
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -120,22 +138,6 @@ export default function QuestionTopicAssignmentTable({
       }
     };
   }, [displayedCount, filteredQuestions.length]);
-
-  // Get filtered questions based on view mode and filters
-  const getFilteredQuestions = (): QuestionWithId[] => {
-    let filtered = questions;
-
-    if (viewMode === 'by-topic' && selectedTopic !== null) {
-      filtered = questions.filter((q) => q.tId && q.tId.includes(selectedTopic));
-    } else if (viewMode === 'by-year' && selectedYear !== null) {
-      filtered = questions.filter((q) => q.year === selectedYear);
-    }
-
-    return filtered.sort((a, b) => {
-      if (a.year !== b.year) return a.year - b.year;
-      return a.qNum - b.qNum;
-    });
-  };
 
   const topicOptions: SelectOption[] = topics.map((t) => ({
     value: t.tId,
@@ -168,7 +170,6 @@ export default function QuestionTopicAssignmentTable({
   };
 
   const handleSelectAllVisible = () => {
-    const filteredQuestions = getFilteredQuestions();
     const allSelected = filteredQuestions.every((q) => selectedQuestions.has(q.id));
 
     const newSelected = new Set(selectedQuestions);
@@ -245,8 +246,6 @@ export default function QuestionTopicAssignmentTable({
       </div>
     );
   }
-
-  const filteredQuestions = getFilteredQuestions();
 
   return (
     <div className="space-y-6">
