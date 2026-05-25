@@ -255,54 +255,46 @@ export default function QuestionTopicAssignmentTable({
   }
 
   return (
-    <div className="space-y-6">
-      {/* View Mode Selector */}
-      <div className="card bg-base-200 p-4">
-        <div className="flex gap-4 flex-wrap">
-          <button
-            className={`btn btn-sm ${viewMode === 'by-topic' ? 'btn-primary' : 'btn-outline'}`}
-            onClick={() => {
-              setViewMode('by-topic');
-              setSelectedYear(null);
-            }}
-          >
-            {t('pages.admin.filters.byTopic', 'Filter by Topic')}
-          </button>
-          <button
-            className={`btn btn-sm ${viewMode === 'by-year' ? 'btn-primary' : 'btn-outline'}`}
-            onClick={() => {
-              setViewMode('by-year');
-              setSelectedTopic(null);
-            }}
-          >
-            {t('pages.admin.filters.byYear', 'Filter by Year')}
-          </button>
-          <button
-            className={`btn btn-sm ${viewMode === 'full-table' ? 'btn-primary' : 'btn-outline'}`}
-            onClick={() => {
-              setViewMode('full-table');
-              setSelectedTopic(null);
-              setSelectedYear(null);
-            }}
-          >
-            {t('pages.admin.filters.allQuestions', 'All Questions')}
-          </button>
-        </div>
+    <div className="flex flex-col h-full">
+      {/* View Mode Selector - Compact */}
+      <div className="flex gap-2 flex-wrap mb-2">
+        <button
+          className={`btn btn-xs ${viewMode === 'by-topic' ? 'btn-primary' : 'btn-outline'}`}
+          onClick={() => {
+            setViewMode('by-topic');
+            setSelectedYear(null);
+          }}
+        >
+          {t('pages.admin.filters.byTopic', 'By Topic')}
+        </button>
+        <button
+          className={`btn btn-xs ${viewMode === 'by-year' ? 'btn-primary' : 'btn-outline'}`}
+          onClick={() => {
+            setViewMode('by-year');
+            setSelectedTopic(null);
+          }}
+        >
+          {t('pages.admin.filters.byYear', 'By Year')}
+        </button>
+        <button
+          className={`btn btn-xs ${viewMode === 'full-table' ? 'btn-primary' : 'btn-outline'}`}
+          onClick={() => {
+            setViewMode('full-table');
+            setSelectedTopic(null);
+            setSelectedYear(null);
+          }}
+        >
+          {t('pages.admin.filters.allQuestions', 'All')}
+        </button>
       </div>
 
       {/* Error Display */}
-      {error && <div className="alert alert-error">{error}</div>}
+      {error && <div className="alert alert-error alert-sm">{error}</div>}
 
-      {/* Filter Controls */}
+      {/* Filter Controls - Compact */}
       {viewMode === 'by-topic' && (
-        <div className="card bg-base-200 p-4">
-          <label className="form-control">
-            <div className="label">
-              <span className="label-text font-semibold">
-                <FaFilter className="inline mr-2" />
-                {t('pages.admin.selectTopic', 'Select Topic')}
-              </span>
-            </div>
+        <div className="mb-2">
+          <div className="form-control">
             <Select
               options={topicOptions}
               value={selectedTopic !== null ? topicOptions.find((o) => o.value === selectedTopic) : null}
@@ -312,19 +304,13 @@ export default function QuestionTopicAssignmentTable({
               className="react-select-container"
               classNamePrefix="react-select"
             />
-          </label>
+          </div>
         </div>
       )}
 
       {viewMode === 'by-year' && (
-        <div className="card bg-base-200 p-4">
-          <label className="form-control">
-            <div className="label">
-              <span className="label-text font-semibold">
-                <FaFilter className="inline mr-2" />
-                {t('pages.admin.selectYear', 'Select Year')}
-              </span>
-            </div>
+        <div className="mb-2">
+          <div className="form-control">
             <Select
               options={yearOptions}
               value={selectedYear !== null ? yearOptions.find((o) => o.value === selectedYear) : null}
@@ -334,17 +320,14 @@ export default function QuestionTopicAssignmentTable({
               className="react-select-container"
               classNamePrefix="react-select"
             />
-          </label>
+          </div>
         </div>
       )}
 
-      {/* Bulk Assignment Section */}
-      <div className="card bg-blue-50 border-2 border-blue-200 p-4">
-        <h3 className="font-semibold mb-4">
-          {t('pages.admin.bulkAssignment', 'Bulk Assignment')}
-        </h3>
-        <div className="space-y-4">
-          <div className="flex items-center gap-4">
+      {/* Bulk Assignment Section - Compact */}
+      <div className="bg-blue-50 border border-blue-200 p-2 rounded mb-2">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
             <input
               type="checkbox"
               checked={
@@ -352,49 +335,45 @@ export default function QuestionTopicAssignmentTable({
                 filteredQuestions.every((q) => selectedQuestions.has(q.id))
               }
               onChange={handleSelectAllVisible}
-              className="checkbox checkbox-primary"
+              className="checkbox checkbox-sm checkbox-primary"
             />
-            <label className="font-semibold">
-              {t('pages.admin.selectAll', 'Select All Visible')}{' '}
-              <span className="text-sm text-base-content/60">
-                ({selectedQuestions.size} selected)
+            <label className="text-sm">
+              {t('pages.admin.selectAll', 'Select All')}{' '}
+              <span className="text-xs text-base-content/60">
+                ({selectedQuestions.size})
               </span>
             </label>
           </div>
 
-          <div>
-            <label className="label">
-              <span className="label-text">{t('pages.admin.assignTopics', 'Assign Topics')}</span>
-            </label>
-            <Select
-              isMulti
-              options={topicOptions}
-              value={topicOptions.filter((o) => bulkTopicIds.includes(o.value))}
-              onChange={(options) => setBulkTopicIds(options ? options.map((o) => o.value) : [])}
-              className="react-select-container"
-              classNamePrefix="react-select"
-            />
-          </div>
+          <Select
+            isMulti
+            options={topicOptions}
+            value={topicOptions.filter((o) => bulkTopicIds.includes(o.value))}
+            onChange={(options) => setBulkTopicIds(options ? options.map((o) => o.value) : [])}
+            className="react-select-container react-select-sm"
+            classNamePrefix="react-select"
+            maxMenuHeight={150}
+          />
 
           <button
             onClick={handleApplyBulkAssignment}
             disabled={selectedQuestions.size === 0 || bulkTopicIds.length === 0 || saving}
-            className="btn btn-primary w-full"
+            className="btn btn-primary btn-sm w-full"
           >
             {saving ? (
               <>
-                <span className="loading loading-spinner loading-sm" />
+                <span className="loading loading-spinner loading-xs" />
                 {t('pages.admin.applying', 'Applying...')}
               </>
             ) : (
-              t('pages.admin.applyToSelected', 'Apply to Selected')
+              t('pages.admin.applyToSelected', 'Apply')
             )}
           </button>
         </div>
       </div>
 
-      {/* Questions Table - Flex Layout */}
-      <div className="card bg-base-100 shadow-lg">
+      {/* Questions Table - Flex Layout - Expanded */}
+      <div className="flex-1 card bg-base-100 shadow-lg flex flex-col min-h-0">
         <div className="p-4 flex justify-between items-center border-b sticky top-0 bg-base-100 z-10">
           <h3 className="font-semibold">
             {t('pages.admin.questions', 'Questions')} ({filteredQuestions.length})
@@ -405,8 +384,8 @@ export default function QuestionTopicAssignmentTable({
         </div>
 
         {/* Header Row */}
-        <div className="flex gap-3 p-3 bg-base-200 font-semibold text-sm sticky top-16 z-10">
-          <div className="w-12 flex-shrink-0">
+        <div className="flex gap-2 p-2 bg-base-200 font-semibold text-xs sticky top-16 z-10">
+          <div className="w-10 flex-shrink-0">
             <input
               type="checkbox"
               checked={
@@ -418,16 +397,15 @@ export default function QuestionTopicAssignmentTable({
             />
           </div>
           <div className="w-20 flex-shrink-0">{t('pages.admin.qId', 'Q ID')}</div>
-          <div className="w-24 flex-shrink-0">{t('pages.admin.image', 'Image')}</div>
-          <div className="w-32 flex-shrink-0">{t('pages.admin.currentTopics', 'Current Topics')}</div>
-          <div className="min-w-80 flex-grow">{t('pages.admin.assignTopics', 'Assign Topics')}</div>
+          <div className="w-16 flex-shrink-0">{t('pages.admin.image', 'Image')}</div>
+          <div className="min-w-64 flex-grow">{t('pages.admin.assignTopics', 'Assign Topics')}</div>
         </div>
 
-        {/* Data Rows */}
-        <div className="overflow-y-auto max-h-96">
+        {/* Data Rows - with flex-1 to fill available space */}
+        <div className="flex-1 overflow-y-auto">
           {filteredQuestions.slice(0, displayedCount).map((question) => (
-            <div key={question.id} className="flex gap-3 p-3 border-b hover:bg-base-200 items-start">
-              <div className="w-12 flex-shrink-0 pt-1">
+            <div key={question.id} className="flex gap-2 p-2 border-b hover:bg-base-200 items-center">
+              <div className="w-10 flex-shrink-0">
                 <input
                   type="checkbox"
                   checked={selectedQuestions.has(question.id)}
@@ -435,15 +413,15 @@ export default function QuestionTopicAssignmentTable({
                   className="checkbox checkbox-sm"
                 />
               </div>
-              <div className="w-20 flex-shrink-0 font-semibold text-sm">
-                {question.year}-P{question.paper}Q{question.qNum}
+              <div className="w-20 flex-shrink-0 font-semibold text-xs">
+                {question.year}-Q{question.qNum}
               </div>
-              <div className="w-24 flex-shrink-0">
+              <div className="w-16 flex-shrink-0">
                 <div className="relative group">
                   <img
                     src={getQuestionImageUrl(question.qId)}
                     alt={`Q${question.qNum}`}
-                    className="w-20 h-20 object-cover rounded border cursor-pointer"
+                    className="w-16 h-16 object-cover rounded border cursor-pointer"
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = 'none';
                     }}
@@ -451,24 +429,14 @@ export default function QuestionTopicAssignmentTable({
                   <img
                     src={getQuestionImageUrl(question.qId)}
                     alt={`Q${question.qNum} - Large`}
-                    className="hidden group-hover:block absolute left-0 top-0 w-80 h-auto z-20 border-2 border-primary shadow-lg rounded"
+                    className="hidden group-hover:block absolute left-0 top-0 w-96 h-auto z-20 border-2 border-primary shadow-lg rounded"
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = 'none';
                     }}
                   />
                 </div>
               </div>
-              <div className="w-32 flex-shrink-0 text-sm">
-                {question.tId && question.tId.length > 0
-                  ? question.tId
-                    .map((tId) => {
-                      const topic = topics.find((t) => t.tId === tId);
-                      return topic ? `${tId}` : tId;
-                    })
-                    .join(', ')
-                  : '-'}
-              </div>
-              <div className="min-w-80 flex-grow">
+              <div className="min-w-64 flex-grow">
                 <Select
                   isMulti
                   options={topicOptions}
@@ -481,17 +449,17 @@ export default function QuestionTopicAssignmentTable({
                       options || [],
                     )
                   }
-                  className="react-select-container react-select-small"
+                  className="react-select-container react-select-sm"
                   classNamePrefix="react-select"
                   isSearchable
-                  maxMenuHeight={200}
+                  maxMenuHeight={150}
                 />
               </div>
             </div>
           ))}
-          <div ref={tableEndRef} className="p-4 text-center">
+          <div ref={tableEndRef} className="p-2 text-center text-xs">
             {displayedCount < filteredQuestions.length && (
-              <p className="text-sm text-base-content/60">
+              <p className="text-base-content/60">
                 Showing {displayedCount} of {filteredQuestions.length}
               </p>
             )}
