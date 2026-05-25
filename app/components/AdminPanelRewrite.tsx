@@ -8,7 +8,6 @@ import QuestionTopicAssignmentTable from './QuestionTopicAssignmentTable';
 import TopicManager from './TopicManager';
 import SubtopicManager from './SubtopicManager';
 import TextbookManager from './TextbookManager';
-import ChapterTopicManager from './ChapterTopicManager';
 import type { Topic } from '~/types';
 
 type TopicWithId = Topic & { id: string };
@@ -69,10 +68,9 @@ export default function AdminPanelRewrite() {
 
   // Tab styling
   const tabButtonClasses = (tab: TabType) =>
-    `px-6 py-3 border-b-2 font-semibold transition-all ${
-      activeTab === tab
-        ? 'border-primary text-primary'
-        : 'border-transparent text-base-content hover:text-primary'
+    `px-6 py-3 border-b-2 font-semibold transition-all ${activeTab === tab
+      ? 'border-primary text-primary'
+      : 'border-transparent text-base-content hover:text-primary'
     }`;
 
   return (
@@ -158,23 +156,7 @@ export default function AdminPanelRewrite() {
 
           {activeTab === 'textbooks' && (
             <div>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {/* Textbooks and Chapters */}
-                <div>
-                  <h2 className="text-2xl font-bold mb-4">
-                    {t('pages.admin.manageTextbooksChapters', 'Manage Textbooks & Chapters')}
-                  </h2>
-                  <TextbookManager />
-                </div>
-
-                {/* Chapter to Topic Mapping */}
-                <div>
-                  <h2 className="text-2xl font-bold mb-4">
-                    {t('pages.admin.mapChaptersToTopics', 'Map Chapters to Topics')}
-                  </h2>
-                  <ChapterTopicManager t={t} />
-                </div>
-              </div>
+              <TextbookManager />
             </div>
           )}
         </div>
