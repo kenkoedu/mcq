@@ -326,73 +326,72 @@ export default function TextbookManager() {
               <div>
                 <h4 className="text-xl font-semibold mt-6 mb-3">{t('pages.admin.textbooks.chaptersTitle', 'Chapters')}</h4>
                 <div className="overflow-x-auto">
-                  <table className="table table-zebra w-full text-base">
-                    <thead>
-                      <tr className="text-lg">
-                        <th className="w-16">{t('pages.admin.textbooks.chapters.cNum', 'No.')}</th>
-                        <th className="min-w-48">{t('pages.admin.textbooks.chapters.titleE', 'Title (Eng)')}</th>
-                        <th className="min-w-48">{t('pages.admin.textbooks.chapters.titleC', 'Title (Chi)')}</th>
-                        <th className="min-w-40">{t('pages.admin.textbooks.chapters.topics', 'Topics')}</th>
-                        <th className="w-20">{t('common.actions', 'Actions')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {textbook.chapters?.map((chapter, index) => (
-                        <tr key={index}>
-                          <td>
-                            <input
-                              type="number"
-                              value={chapter.cNum}
-                              onChange={(e) => handleChapterChange(textbook.tbId, index, 'cNum', parseInt(e.target.value) || 0)}
-                              className="input input-bordered input-sm w-20 text-base"
-                              required
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="text"
-                              value={chapter.chTitleE}
-                              onChange={(e) => handleChapterChange(textbook.tbId, index, 'chTitleE', e.target.value)}
-                              className="input input-bordered input-sm w-full text-base"
-                              required
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="text"
-                              value={chapter.chTitleC}
-                              onChange={(e) => handleChapterChange(textbook.tbId, index, 'chTitleC', e.target.value)}
-                              className="input input-bordered input-sm w-full text-base"
-                              required
-                            />
-                          </td>
-                          <td>
-                            <Select
-                              isMulti
-                              options={topicOptions}
-                              value={topicOptions.filter((o) => (chapter.tIds || []).includes(o.value))}
-                              onChange={(options) => handleChapterTopicChange(textbook.tbId, index, options || [])}
-                              className="react-select-container"
-                              classNamePrefix="react-select"
-                              isSearchable
-                              placeholder={t('pages.admin.selectTopics', 'Select topics...')}
-                            />
-                          </td>
-                          <td>
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-ghost text-error"
-                              title={t('common.delete', 'Delete')}
-                              onClick={() => handleRemoveChapter(textbook.tbId, index)}
-                              disabled={savingStates[textbook.tbId]}
-                            >
-                              <FaTrash />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  {/* Header */}
+                  <div className="flex gap-3 p-3 bg-base-200 rounded-t-lg font-semibold text-lg sticky top-0">
+                    <div className="w-16 flex-shrink-0">{t('pages.admin.textbooks.chapters.cNum', 'No.')}</div>
+                    <div className="min-w-48 flex-shrink-0">{t('pages.admin.textbooks.chapters.titleE', 'Title (Eng)')}</div>
+                    <div className="min-w-48 flex-shrink-0">{t('pages.admin.textbooks.chapters.titleC', 'Title (Chi)')}</div>
+                    <div className="min-w-40 flex-grow">{t('pages.admin.textbooks.chapters.topics', 'Topics')}</div>
+                    <div className="w-20 flex-shrink-0">{t('common.actions', 'Actions')}</div>
+                  </div>
+
+                  {/* Rows */}
+                  <div className="space-y-3">
+                    {textbook.chapters?.map((chapter, index) => (
+                      <div key={index} className="flex gap-3 p-3 bg-base-100 rounded-lg items-start">
+                        <div className="w-16 flex-shrink-0">
+                          <input
+                            type="number"
+                            value={chapter.cNum}
+                            onChange={(e) => handleChapterChange(textbook.tbId, index, 'cNum', parseInt(e.target.value) || 0)}
+                            className="input input-bordered input-sm w-full text-base"
+                            required
+                          />
+                        </div>
+                        <div className="min-w-48 flex-shrink-0">
+                          <input
+                            type="text"
+                            value={chapter.chTitleE}
+                            onChange={(e) => handleChapterChange(textbook.tbId, index, 'chTitleE', e.target.value)}
+                            className="input input-bordered input-sm w-full text-base"
+                            required
+                          />
+                        </div>
+                        <div className="min-w-48 flex-shrink-0">
+                          <input
+                            type="text"
+                            value={chapter.chTitleC}
+                            onChange={(e) => handleChapterChange(textbook.tbId, index, 'chTitleC', e.target.value)}
+                            className="input input-bordered input-sm w-full text-base"
+                            required
+                          />
+                        </div>
+                        <div className="min-w-40 flex-grow">
+                          <Select
+                            isMulti
+                            options={topicOptions}
+                            value={topicOptions.filter((o) => (chapter.tIds || []).includes(o.value))}
+                            onChange={(options) => handleChapterTopicChange(textbook.tbId, index, options || [])}
+                            className="react-select-container"
+                            classNamePrefix="react-select"
+                            isSearchable
+                            placeholder={t('pages.admin.selectTopics', 'Select topics...')}
+                          />
+                        </div>
+                        <div className="w-20 flex-shrink-0 flex items-center justify-center">
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-ghost text-error"
+                            title={t('common.delete', 'Delete')}
+                            onClick={() => handleRemoveChapter(textbook.tbId, index)}
+                            disabled={savingStates[textbook.tbId]}
+                          >
+                            <FaTrash />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
                 <button
                   type="button"
