@@ -28,7 +28,7 @@ const SolutionModal: React.FC<SolutionModalProps> = ({
 
   return (
     <div className="modal modal-open">
-      <div className="modal-box w-11/12 max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div className="modal-box w-11/12 max-w-[70vw] max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-4">
           <h3 className="font-bold text-lg">
             {solutionTitle} (Q{question.qId})
@@ -42,7 +42,7 @@ const SolutionModal: React.FC<SolutionModalProps> = ({
         </div>
 
         {solution ? (
-          <div className="prose prose-sm max-w-none">
+          <div className="prose prose-sm max-w-none solution-content">
             <MarkdownRenderer>{solution}</MarkdownRenderer>
           </div>
         ) : (
@@ -54,16 +54,6 @@ const SolutionModal: React.FC<SolutionModalProps> = ({
             </span>
           </div>
         )}
-
-        {/* Action Buttons */}
-        <div className="modal-action">
-          <button
-            className="btn"
-            onClick={onClose}
-          >
-            {t('modal.close', 'Close')}
-          </button>
-        </div>
       </div>
 
       {/* Modal backdrop */}

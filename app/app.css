@@ -62,15 +62,17 @@ td {
   padding: 0.2cm;
 }
 
-.question-contents {
+.question-contents,
+.solution-content {
   font-family: "Times New Roman", "PMingLiu", "Noto Serif HK", serif;
-  font-size: 12pt;
+  /* font-size: 12pt; */
 }
 
 .katex {
   display: inline-block;
-  font-size: 12pt !important;
-  font-family: "Times New Roman", "KaTeX_Main", serif !important;
+  font-size: 1.1rem;
+  /* font-family: "KaTeX_Main", serif !important; */
+  /* font-family: "Times New Roman", "KaTeX_Main", serif !important; */
   margin-top: 0.1cm;
   margin-bottom: 0.1cm;
 }
