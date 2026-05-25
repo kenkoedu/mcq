@@ -329,11 +329,11 @@ export default function TextbookManager() {
                   <table className="table table-zebra w-full text-base">
                     <thead>
                       <tr className="text-lg">
-                        <th>{t('pages.admin.textbooks.chapters.cNum', 'No.')}</th>
-                        <th>{t('pages.admin.textbooks.chapters.titleE', 'Title (Eng)')}</th>
-                        <th>{t('pages.admin.textbooks.chapters.titleC', 'Title (Chi)')}</th>
-                        <th className="min-w-80">{t('pages.admin.textbooks.chapters.topics', 'Topics')}</th>
-                        <th>{t('common.actions', 'Actions')}</th>
+                        <th className="w-16">{t('pages.admin.textbooks.chapters.cNum', 'No.')}</th>
+                        <th className="min-w-48">{t('pages.admin.textbooks.chapters.titleE', 'Title (Eng)')}</th>
+                        <th className="min-w-48">{t('pages.admin.textbooks.chapters.titleC', 'Title (Chi)')}</th>
+                        <th className="min-w-40">{t('pages.admin.textbooks.chapters.topics', 'Topics')}</th>
+                        <th className="w-20">{t('common.actions', 'Actions')}</th>
                       </tr>
                     </thead>
                     <tbody>
