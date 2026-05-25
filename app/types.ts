@@ -30,6 +30,8 @@ export interface Question {
   ans: string;
   hkPercent: number;
   tikz?: string;
+  solutionC?: string;
+  solutionE?: string;
 }
 
 export interface Chapter {

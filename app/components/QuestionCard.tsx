@@ -7,6 +7,7 @@ import { useDisplaySettings } from '~/contexts/DisplaySettingsContext'; // Impor
 import { useAuth } from '~/contexts/AuthContext'; // Import auth context
 // import TikzJax from './TikzRenderer'; // Import the TikzRenderer component
 import EditQuestionModal from './EditQuestionModal'; // Import edit modal
+import SolutionModal from './SolutionModal'; // Import solution modal
 
 interface QuestionCardProps {
   index: number; // Added index prop to track question number
@@ -23,6 +24,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
   const { showMetadata, showPercent, showAnswer } = useDisplaySettings(); // Use context hook
   const { isAdmin } = useAuth(); // Get admin status
   const [isEditModalOpen, setIsEditModalOpen] = useState(false); // Edit modal state
+  const [isSolutionModalOpen, setIsSolutionModalOpen] = useState(false); // Solution modal state
 
   // Determine image suffix based on language
   const imageSuffix = i18n.language.startsWith('zh') ? 'c' : 'e'; // 'c' for Chinese, 'e' otherwise
@@ -38,6 +40,11 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
           onQuestionUpdate?.(updatedQuestion);
           setIsEditModalOpen(false);
         }}
+      />
+      <SolutionModal
+        question={question}
+        isOpen={isSolutionModalOpen}
+        onClose={() => setIsSolutionModalOpen(false)}
       />
       <div className="flex flex-row ">
         <label className="toggle toggle-xl text-base-content mr-2 no-print" >
@@ -119,10 +126,14 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
               </div>
             )}
             {showAnswer && (
-              <div className="badge badge-outline w-full justify-center">
+              <button
+                onClick={() => setIsSolutionModalOpen(true)}
+                className="badge badge-outline w-full justify-center cursor-pointer hover:badge-primary transition-colors"
+                title="Click to view solution"
+              >
                 <FaCheck className="h-3 w-3 mr-1" /> {/* Check Icon */}
                 {question.ans}
-              </div>
+              </button>
             )}
           </div>
         )
