@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { db } from '~/firebaseConfig';
 import {
   collection,
@@ -48,6 +48,10 @@ export default function QuestionTopicAssignmentTable({
   const [selectedQuestions, setSelectedQuestions] = useState<Set<string>>(new Set());
   const [bulkTopicIds, setBulkTopicIds] = useState<number[]>([]);
 
+  // Lazy loading
+  const [displayedCount, setDisplayedCount] = useState(50);
+  const tableEndRef = useRef<HTMLDivElement>(null);
+
   const questionsCollectionRef = collection(db, 'questions');
   const topicsCollectionRef = collection(db, 'topics');
   const subtopicsCollectionRef = collection(db, 'subtopics');
@@ -94,6 +98,28 @@ export default function QuestionTopicAssignmentTable({
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  // Intersection observer for lazy loading
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && displayedCount < filteredQuestions.length) {
+          setDisplayedCount(prev => Math.min(prev + 50, filteredQuestions.length));
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (tableEndRef.current) {
+      observer.observe(tableEndRef.current);
+    }
+
+    return () => {
+      if (tableEndRef.current) {
+        observer.unobserve(tableEndRef.current);
+      }
+    };
+  }, [displayedCount, filteredQuestions.length]);
 
   // Get filtered questions based on view mode and filters
   const getFilteredQuestions = (): QuestionWithId[] => {
@@ -361,9 +387,9 @@ export default function QuestionTopicAssignmentTable({
         </div>
       </div>
 
-      {/* Questions Table */}
-      <div className="card bg-base-100 shadow-lg overflow-x-auto">
-        <div className="p-4 flex justify-between items-center border-b">
+      {/* Questions Table - Flex Layout */}
+      <div className="card bg-base-100 shadow-lg">
+        <div className="p-4 flex justify-between items-center border-b sticky top-0 bg-base-100 z-10">
           <h3 className="font-semibold">
             {t('pages.admin.questions', 'Questions')} ({filteredQuestions.length})
           </h3>
@@ -371,75 +397,98 @@ export default function QuestionTopicAssignmentTable({
             <FaSync />
           </button>
         </div>
-        <table className="table table-sm w-full">
-          <thead>
-            <tr>
-              <th className="w-12">
+
+        {/* Header Row */}
+        <div className="flex gap-3 p-3 bg-base-200 font-semibold text-sm sticky top-16 z-10">
+          <div className="w-12 flex-shrink-0">
+            <input
+              type="checkbox"
+              checked={
+                selectedQuestions.size > 0 &&
+                filteredQuestions.slice(0, displayedCount).every((q) => selectedQuestions.has(q.id))
+              }
+              onChange={handleSelectAllVisible}
+              className="checkbox checkbox-sm"
+            />
+          </div>
+          <div className="w-20 flex-shrink-0">{t('pages.admin.qId', 'Q ID')}</div>
+          <div className="w-24 flex-shrink-0">{t('pages.admin.image', 'Image')}</div>
+          <div className="w-32 flex-shrink-0">{t('pages.admin.currentTopics', 'Current Topics')}</div>
+          <div className="min-w-80 flex-grow">{t('pages.admin.assignTopics', 'Assign Topics')}</div>
+        </div>
+
+        {/* Data Rows */}
+        <div className="overflow-y-auto max-h-96">
+          {filteredQuestions.slice(0, displayedCount).map((question) => (
+            <div key={question.id} className="flex gap-3 p-3 border-b hover:bg-base-200 items-start">
+              <div className="w-12 flex-shrink-0 pt-1">
                 <input
                   type="checkbox"
-                  checked={
-                    selectedQuestions.size > 0 &&
-                    filteredQuestions.every((q) => selectedQuestions.has(q.id))
-                  }
-                  onChange={handleSelectAllVisible}
+                  checked={selectedQuestions.has(question.id)}
+                  onChange={() => handleSelectQuestion(question.id)}
                   className="checkbox checkbox-sm"
                 />
-              </th>
-              <th>{t('pages.admin.year', 'Year')}</th>
-              <th>{t('pages.admin.question', 'Question')}</th>
-              <th>{t('pages.admin.currentTopics', 'Current Topics')}</th>
-              <th className="min-w-80">{t('pages.admin.assignTopics', 'Assign Topics')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredQuestions.map((question) => (
-              <tr key={question.id} className="hover">
-                <td>
-                  <input
-                    type="checkbox"
-                    checked={selectedQuestions.has(question.id)}
-                    onChange={() => handleSelectQuestion(question.id)}
-                    className="checkbox checkbox-sm"
-                  />
-                </td>
-                <td className="font-semibold">{question.year}</td>
-                <td className="max-w-xs">
-                  <span className="text-sm text-base-content/70">
-                    Paper {question.paper}, Q{question.qNum}
-                  </span>
-                </td>
-                <td className="text-sm">
-                  {question.tId && question.tId.length > 0
-                    ? question.tId
-                      .map((tId) => {
-                        const topic = topics.find((t) => t.tId === tId);
-                        return topic ? `${tId}` : tId;
-                      })
-                      .join(', ')
-                    : '-'}
-                </td>
-                <td>
-                  <Select
-                    isMulti
-                    options={topicOptions}
-                    value={topicOptions.filter((o) =>
-                      (editedAssignments[question.id] ?? question.tId).includes(o.value),
-                    )}
-                    onChange={(options) =>
-                      handleAssignmentChange(
-                        question.id,
-                        options || [],
-                      )
-                    }
-                    className="react-select-container react-select-small"
-                    classNamePrefix="react-select"
-                    isSearchable
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+              </div>
+              <div className="w-20 flex-shrink-0 font-semibold text-sm">
+                {question.year}-P{question.paper}Q{question.qNum}
+              </div>
+              <div className="w-24 flex-shrink-0">
+                {question.fallback ? (
+                  <div className="relative group">
+                    <img
+                      src={question.fallback}
+                      alt={`Q${question.qNum}`}
+                      className="w-20 h-20 object-cover rounded border cursor-pointer"
+                    />
+                    <img
+                      src={question.fallback}
+                      alt={`Q${question.qNum} - Large`}
+                      className="hidden group-hover:block absolute left-0 top-0 w-80 h-auto z-20 border-2 border-primary shadow-lg rounded"
+                    />
+                  </div>
+                ) : (
+                  <span className="text-xs text-base-content/50">-</span>
+                )}
+              </div>
+              <div className="w-32 flex-shrink-0 text-sm">
+                {question.tId && question.tId.length > 0
+                  ? question.tId
+                    .map((tId) => {
+                      const topic = topics.find((t) => t.tId === tId);
+                      return topic ? `${tId}` : tId;
+                    })
+                    .join(', ')
+                  : '-'}
+              </div>
+              <div className="min-w-80 flex-grow">
+                <Select
+                  isMulti
+                  options={topicOptions}
+                  value={topicOptions.filter((o) =>
+                    (editedAssignments[question.id] ?? question.tId).includes(o.value),
+                  )}
+                  onChange={(options) =>
+                    handleAssignmentChange(
+                      question.id,
+                      options || [],
+                    )
+                  }
+                  className="react-select-container react-select-small"
+                  classNamePrefix="react-select"
+                  isSearchable
+                  maxMenuHeight={200}
+                />
+              </div>
+            </div>
+          ))}
+          <div ref={tableEndRef} className="p-4 text-center">
+            {displayedCount < filteredQuestions.length && (
+              <p className="text-sm text-base-content/60">
+                Showing {displayedCount} of {filteredQuestions.length}
+              </p>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Save Button */}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { collection, getDocs, doc, updateDoc, writeBatch } from "firebase/firestore";
+import { collection, getDocs, doc, updateDoc, writeBatch, addDoc } from "firebase/firestore";
 import { db } from '~/firebaseConfig';
+import { FaPlus } from 'react-icons/fa';
 import type { Topic } from "~/types";
 
 type TopicWithId = Topic & { id: string };
@@ -195,17 +196,79 @@ export default function TopicManager({ t, onSelectTopic }: TopicManagerProps) {
     }
   };
 
+  const handleAddNewTopic = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      // Find the maximum tId and add 1
+      const maxTId = editedTopics.length > 0
+        ? Math.max(...editedTopics.map(t => typeof t.tId === 'number' ? t.tId : 0))
+        : 0;
+      const newTId = maxTId + 1;
+
+      // Add new topic to Firestore
+      const docRef = await addDoc(collection(db, "topics"), {
+        tId: newTId,
+        tTitleC: '',
+        tTitleE: '',
+        isJunior: false,
+        aristo: null,
+      });
+
+      // Create new topic object with the document ID
+      const newTopic: TopicWithId = {
+        id: docRef.id,
+        tId: newTId,
+        tTitleC: '',
+        tTitleE: '',
+        isJunior: false,
+        aristo: undefined,
+      };
+
+      // Update state
+      const updatedTopics = [...editedTopics, newTopic];
+      setEditedTopics(updatedTopics);
+      setTopics([...topics, newTopic]);
+      initialTopicsRef.current = JSON.parse(JSON.stringify(updatedTopics));
+      setIsDirty(false);
+    } catch (err) {
+      console.error("Error adding new topic: ", err);
+      setError(t('pages.admin.errors.addTopic', 'Failed to add new topic. Please try again.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <>
       {loading && <p>{t('common.loading', 'Loading...')}</p>}
       {error && <p className="text-error">{error}</p>}
 
       {!loading && !error && topics.length === 0 && (
-        <p>{t('pages.admin.noTopics', 'No topics found.')}</p>
+        <div>
+          <p>{t('pages.admin.noTopics', 'No topics found.')}</p>
+          <button
+            className={`btn btn-primary mt-4 ${saving ? 'loading' : ''}`}
+            onClick={handleAddNewTopic}
+            disabled={saving}
+          >
+            <FaPlus className="mr-2" /> {t('pages.admin.addNewTopic', 'Add New Topic')}
+          </button>
+        </div>
       )}
 
       {!loading && topics.length > 0 && (
         <>
+          <div className="mb-6">
+            <h3 className="text-2xl font-semibold mb-4">{t('pages.admin.manageTopics', 'Manage Topics')}</h3>
+            <button
+              className={`btn btn-primary ${saving ? 'loading' : ''}`}
+              onClick={handleAddNewTopic}
+              disabled={saving}
+            >
+              <FaPlus className="mr-2" /> {t('pages.admin.addNewTopic', 'Add New Topic')}
+            </button>
+          </div>
           <table className="table table-zebra text-base">
             <thead>
               <tr>
