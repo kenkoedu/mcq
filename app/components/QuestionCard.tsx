@@ -26,7 +26,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
 
   // Determine image suffix based on language
   const imageSuffix = i18n.language.startsWith('zh') ? 'c' : 'e'; // 'c' for Chinese, 'e' otherwise
-  const imgUrl = new URL(`../assets/images/questions/${question.qId}${imageSuffix}.png`, import.meta.url).href; // Construct image URL
+  const imgUrl = new URL(`../assets/images/questions/${question.qId}${imageSuffix}.png?no-inline`, import.meta.url).href; // Construct image URL
 
   return (
     <div className="relative bg-primary-content break-inside-avoid"> {/* Added relative positioning */}

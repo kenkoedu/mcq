@@ -7,6 +7,9 @@ export default defineConfig({
   plugins: [tailwindcss(), reactRouterDevTools(), reactRouter()],
   resolve: {
     tsconfigPaths: true
+  },
+  build: {
+    assetsInlineLimit: 0, // Disable inlining of assets to preserve original file paths
   }
   // base: "/mcq/" // Restore base for asset paths
 });

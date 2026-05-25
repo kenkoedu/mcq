@@ -50,9 +50,8 @@ export default function QuestionTopicAssignmentTable({
   const [selectedQuestions, setSelectedQuestions] = useState<Set<string>>(new Set());
   const [bulkTopicIds, setBulkTopicIds] = useState<number[]>([]);
 
-  // Lazy loading
+  // Manual lazy loading
   const [displayedCount, setDisplayedCount] = useState(50);
-  const tableEndRef = useRef<HTMLDivElement>(null);
 
   const questionsCollectionRef = collection(db, 'questions');
   const topicsCollectionRef = collection(db, 'topics');
@@ -119,27 +118,9 @@ export default function QuestionTopicAssignmentTable({
 
   const filteredQuestions = getFilteredQuestions();
 
-  // Intersection observer for lazy loading
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && displayedCount < filteredQuestions.length) {
-          setDisplayedCount(prev => Math.min(prev + 50, filteredQuestions.length));
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (tableEndRef.current) {
-      observer.observe(tableEndRef.current);
-    }
-
-    return () => {
-      if (tableEndRef.current) {
-        observer.unobserve(tableEndRef.current);
-      }
-    };
-  }, [displayedCount, filteredQuestions.length]);
+  const handleShowMore = () => {
+    setDisplayedCount(prev => Math.min(prev + 50, filteredQuestions.length));
+  };
 
   const topicOptions: SelectOption[] = topics.map((t) => ({
     value: t.tId,
@@ -397,7 +378,7 @@ export default function QuestionTopicAssignmentTable({
             />
           </div>
           <div className="w-20 flex-shrink-0">{t('pages.admin.qId', 'Q ID')}</div>
-          <div className="w-16 flex-shrink-0">{t('pages.admin.image', 'Image')}</div>
+          <div className="w-150 flex-shrink-0">{t('pages.admin.image', 'Image')}</div>
           <div className="min-w-64 flex-grow">{t('pages.admin.assignTopics', 'Assign Topics')}</div>
         </div>
 
@@ -416,20 +397,12 @@ export default function QuestionTopicAssignmentTable({
               <div className="w-20 flex-shrink-0 font-semibold text-xs">
                 {question.year}-Q{question.qNum}
               </div>
-              <div className="w-16 flex-shrink-0">
+              <div className="w-150 flex-shrink-0">
                 <div className="relative group">
                   <img
                     src={getQuestionImageUrl(question.qId)}
                     alt={`Q${question.qNum}`}
-                    className="w-16 h-16 object-cover rounded border cursor-pointer"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = 'none';
-                    }}
-                  />
-                  <img
-                    src={getQuestionImageUrl(question.qId)}
-                    alt={`Q${question.qNum} - Large`}
-                    className="hidden group-hover:block absolute left-0 top-0 w-96 h-auto z-20 border-2 border-primary shadow-lg rounded"
+                    className="w-150 object-cover rounded border cursor-pointer"
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = 'none';
                     }}
@@ -457,10 +430,17 @@ export default function QuestionTopicAssignmentTable({
               </div>
             </div>
           ))}
-          <div ref={tableEndRef} className="p-2 text-center text-xs">
-            {displayedCount < filteredQuestions.length && (
-              <p className="text-base-content/60">
-                Showing {displayedCount} of {filteredQuestions.length}
+          <div className="p-3 text-center border-t">
+            {displayedCount < filteredQuestions.length ? (
+              <button
+                onClick={handleShowMore}
+                className="btn btn-primary btn-sm"
+              >
+                {t('pages.admin.showMore', 'Show More Questions')} ({displayedCount} / {filteredQuestions.length})
+              </button>
+            ) : (
+              <p className="text-xs text-base-content/60">
+                {t('pages.admin.allLoaded', 'All questions loaded')}
               </p>
             )}
           </div>

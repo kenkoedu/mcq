@@ -75,7 +75,7 @@ export default function AdminPanelRewrite() {
 
   return (
     <div className="min-h-screen bg-base-100">
-      <div className="container mx-auto p-4">
+      <div className="mx-auto p-4">
         <h1 className="text-3xl font-bold mb-8">{t('pages.admin.title', 'Admin Panel')}</h1>
 
         {/* Tabs Navigation */}

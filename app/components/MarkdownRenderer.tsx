@@ -16,33 +16,34 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ children }) => {
 
   // Preprocess the markdown string
   const preprocessMarkdown = (text: string): string => {
-    const tempPlaceholder = '__TEMP_MATH_DELIM__';
+    // const tempPlaceholder = '$$';
     let processed = text;
+    processed = processed.replaceAll("@@\n", "$$$$\n").replaceAll("\n##", "\n$$$$").replaceAll("@@", "$$$$").replaceAll("##", "$$$$");
     // Replace \frac with \dfrac and @@ with placeholder
-    processed = processed.replace(/\\frac/g, '\\dfrac').replace(/@@/g, tempPlaceholder);
+    // processed = processed.replace(/\\frac/g, '\\dfrac').replace(/@@/g, tempPlaceholder);
 
-    // Replace ## with placeholder only if it's not at the beginning of a line
-    processed = processed.replace(/##/g, (match, offset, string) => {
-      // Check if the match is at the beginning of the string or follows a newline
-      if (offset === 0 || string[offset - 1] === '\n') {
-        return match; // Keep '##' as is
-      } else {
-        return tempPlaceholder; // Replace with placeholder
-      }
-    });
+    // // Replace ## with placeholder only if it's not at the beginning of a line
+    // processed = processed.replace(/##/g, (match, offset, string) => {
+    //   // Check if the match is at the beginning of the string or follows a newline
+    //   if (offset === 0 || string[offset - 1] === '\n') {
+    //     return match; // Keep '##' as is
+    //   } else {
+    //     return tempPlaceholder; // Replace with placeholder
+    //   }
+    // });
 
     // Escape remaining $ not preceded by \
-    try {
-      // This regex ensures we only escape $ if it's not preceded by a \
-      processed = processed.replace(/(?<!\\)\$/g, '\\$');
-    } catch (e) {
-      // Fallback for environments without lookbehind support
-      console.warn("Regex lookbehind not supported, using simpler $ escape.");
-      processed = processed.replace(/\$/g, '\\$');
-    }
+    // try {
+    //   // This regex ensures we only escape $ if it's not preceded by a \
+    //   processed = processed.replace(/(?<!\\)\$/g, '\$');
+    // } catch (e) {
+    //   // Fallback for environments without lookbehind support
+    //   console.warn("Regex lookbehind not supported, using simpler $ escape.");
+    //   processed = processed.replace(/\$/g, '\$');
+    // }
 
     // Replace placeholder with $
-    processed = processed.replace(new RegExp(tempPlaceholder, 'g'), '$');
+    // processed = processed.replace(new RegExp(tempPlaceholder, 'g'), '\$\$');
 
     return processed;
   };
@@ -50,13 +51,16 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ children }) => {
   const processedMarkdown = preprocessMarkdown(children);
 
   return (
-    <ReactMarkdown
-      remarkPlugins={[remarkGfm, remarkMath]}
-      rehypePlugins={[rehypeKatex]}
-      components={markdownComponents}
-    >
-      {processedMarkdown}
-    </ReactMarkdown>
+    <>
+      {/* {processedMarkdown} */}
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[[rehypeKatex]]}
+        components={markdownComponents}
+      >
+        {processedMarkdown}
+      </ReactMarkdown>
+    </>
   );
 };
 
