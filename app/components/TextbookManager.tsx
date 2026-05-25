@@ -216,6 +216,20 @@ export default function TextbookManager() {
     label: `${topic.tId} - ${topic.tTitleE} / ${topic.tTitleC}`,
   }));
 
+  // Get available topic options for a specific chapter (excluding topics selected in other chapters)
+  const getAvailableTopicsForChapter = (textbook: Textbook, chapterIndex: number): SelectOption[] => {
+    // Collect all topic IDs selected in OTHER chapters
+    const selectedTopicsInOtherChapters = new Set<number>();
+    textbook.chapters?.forEach((ch, idx) => {
+      if (idx !== chapterIndex && ch.tIds) {
+        ch.tIds.forEach(tId => selectedTopicsInOtherChapters.add(tId));
+      }
+    });
+
+    // Return topics that aren't selected in other chapters
+    return topicOptions.filter(option => !selectedTopicsInOtherChapters.has(option.value));
+  };
+
   return (
     <div className="p-4 bg-base-100 rounded-lg shadow">
       <h2 className="text-3xl font-semibold mb-6 flex items-center">
@@ -369,8 +383,8 @@ export default function TextbookManager() {
                         <div className="min-w-40 flex-grow">
                           <Select
                             isMulti
-                            options={topicOptions}
-                            value={topicOptions.filter((o) => (chapter.tIds || []).includes(o.value))}
+                            options={getAvailableTopicsForChapter(textbook, index)}
+                            value={getAvailableTopicsForChapter(textbook, index).filter((o) => (chapter.tIds || []).includes(o.value))}
                             onChange={(options) => handleChapterTopicChange(textbook.tbId, index, options || [])}
                             className="react-select-container"
                             classNamePrefix="react-select"
