@@ -1,41 +1,132 @@
 import type { Route } from "./+types/home";
-import { useTranslation } from "react-i18next"; // Import useTranslation
-import { Link } from "react-router"; // Import Link
-import { FaCalendarAlt, FaTags, FaWrench } from "react-icons/fa"; // Import icons
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import {
+  FaCalendarAlt,
+  FaTags,
+  FaWrench,
+  FaChartBar,
+  FaProjectDiagram,
+} from "react-icons/fa";
 
-export function meta({ }: Route.MetaArgs) {
+export function meta({}: Route.MetaArgs) {
   return [
     { title: "Mathematics MCQ - Home" },
-    { name: "description", content: "Practice mathematics with multiple choice questions" },
+    {
+      name: "description",
+      content: "Practice mathematics with multiple choice questions",
+    },
   ];
 }
 
 export default function Home() {
-  const { t } = useTranslation(); // Initialize the hook
+  const { t } = useTranslation();
 
   return (
-    <div>
-      {/* Clickable cards remain */}
-      <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Link to="/by-year" className="card bg-primary text-primary-content shadow-xl hover:bg-primary-focus transition-colors">
-          <div className="card-body items-center text-center">
-            <FaCalendarAlt className="text-4xl mb-2" /> {/* Icon added */}
-            <h2 className="card-title text-2xl">{t('navbar.byYear')}</h2>
-            {/* Optional: Add an icon or description */}
+    <div className="academic-page">
+      <section className="mb-6">
+        <h1 className="text-3xl md:text-4xl font-semibold serif-headline">
+          {t("navbar.title")}
+        </h1>
+        <p className="text-[var(--on-surface-variant)] mt-2">
+          Practice and browse mathematics MCQs with a focused, paper-like
+          layout.
+        </p>
+      </section>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <Link
+          to="/by-year"
+          className="academic-panel p-6 hover:shadow-[0px_4px_12px_rgba(0,0,0,0.05)] transition-shadow"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-lg bg-[var(--surface-container-low)] text-primary flex items-center justify-center">
+              <FaCalendarAlt className="text-xl" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-semibold serif-headline">
+                {t("navbar.byYear")}
+              </h2>
+              <p className="text-sm text-[var(--on-surface-variant)] mt-1">
+                Browse by examination year.
+              </p>
+            </div>
           </div>
         </Link>
-        <Link to="/by-topic" className="card bg-secondary text-secondary-content shadow-xl hover:bg-secondary-focus transition-colors">
-          <div className="card-body items-center text-center">
-            <FaTags className="text-4xl mb-2" /> {/* Icon added */}
-            <h2 className="card-title text-2xl">{t('navbar.byTopic')}</h2>
-            {/* Optional: Add an icon or description */}
+
+        <Link
+          to="/by-topic"
+          className="academic-panel p-6 hover:shadow-[0px_4px_12px_rgba(0,0,0,0.05)] transition-shadow"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-lg bg-[var(--surface-container-low)] text-secondary flex items-center justify-center">
+              <FaTags className="text-xl" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-semibold serif-headline">
+                {t("navbar.byTopic")}
+              </h2>
+              <p className="text-sm text-[var(--on-surface-variant)] mt-1">
+                Filter with topic-driven study focus.
+              </p>
+            </div>
           </div>
         </Link>
-        <Link to="/exercise-generator" className="card bg-accent text-accent-content shadow-xl hover:bg-accent-focus transition-colors">
-          <div className="card-body items-center text-center">
-            <FaWrench className="text-4xl mb-2" /> {/* Icon added */}
-            <h2 className="card-title text-2xl">{t('navbar.exerciseGenerator')}</h2>
-            {/* Optional: Add an icon or description */}
+
+        <Link
+          to="/exercise-generator"
+          className="academic-panel p-6 hover:shadow-[0px_4px_12px_rgba(0,0,0,0.05)] transition-shadow"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-lg bg-[var(--surface-container-low)] text-accent flex items-center justify-center">
+              <FaWrench className="text-xl" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-semibold serif-headline">
+                {t("navbar.exerciseGenerator")}
+              </h2>
+              <p className="text-sm text-[var(--on-surface-variant)] mt-1">
+                Assemble custom printable worksheets.
+              </p>
+            </div>
+          </div>
+        </Link>
+
+        <Link
+          to="/analysis"
+          className="academic-panel p-6 hover:shadow-[0px_4px_12px_rgba(0,0,0,0.05)] transition-shadow"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-lg bg-[var(--surface-container-low)] text-info flex items-center justify-center">
+              <FaChartBar className="text-xl" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-semibold serif-headline">
+                {t("navbar.analysis", "Analysis")}
+              </h2>
+              <p className="text-sm text-[var(--on-surface-variant)] mt-1">
+                Explore pivot-based performance insights.
+              </p>
+            </div>
+          </div>
+        </Link>
+
+        <Link
+          to="/roadmap"
+          className="academic-panel p-6 hover:shadow-[0px_4px_12px_rgba(0,0,0,0.05)] transition-shadow"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-lg bg-[var(--surface-container-low)] text-success flex items-center justify-center">
+              <FaProjectDiagram className="text-xl" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-semibold serif-headline">
+                {t("navbar.roadmap", "Roadmap")}
+              </h2>
+              <p className="text-sm text-[var(--on-surface-variant)] mt-1">
+                Visualize topic prerequisites as a structured learning path.
+              </p>
+            </div>
           </div>
         </Link>
       </div>

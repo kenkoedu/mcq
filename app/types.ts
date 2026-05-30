@@ -1,9 +1,13 @@
 export interface Topic {
-  "tId": number;
-  "tTitleE": string;
-  "tTitleC": string;
-  "isJunior": boolean;
-  "aristo": number;
+  tId: number;
+  tTitleE: string;
+  tTitleC: string;
+  isJunior: boolean;
+  aristo: number;
+  prereqTIds?: number[];
+  prereqSource?: string[];
+  prereqConfidence?: "high" | "medium" | "low";
+  prereqVersion?: string;
 }
 
 export interface Subtopic {

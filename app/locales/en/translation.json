@@ -4,6 +4,8 @@
     "byYear": "By Year",
     "byTopic": "By Topic",
     "exerciseGenerator": "Exercise Generator",
+    "analysis": "Analysis",
+    "roadmap": "Roadmap",
     "settings": {
       "showMetadata": "Show Metadata",
       "showPercent": "Show Percent (%)",
@@ -78,6 +80,28 @@
         "showAnswer": "Show Answer"
       }
     },
+    "analysis": {
+      "title": "Analysis",
+      "description": "Default view: Average hkPercent by tId. Drag fields to rows/columns/values for deeper analysis.",
+      "chartTitle": "D3 Chart: Average hkPercent by Topic",
+      "chartDescription": "Bar chart generated with D3, summarizing average hkPercent per topic."
+    },
+    "roadmap": {
+      "title": "Topic Roadmap",
+      "description": "Professional prerequisite map of topics. Click a topic node to view its questions.",
+      "legendJunior": "Junior topic",
+      "legendSenior": "Senior topic",
+      "legendSelected": "Selected topic",
+      "legendParent": "Parent topics",
+      "legendChild": "Daughter topics",
+      "backFocus": "Back to previous focus",
+      "resetFocus": "Reset full map",
+      "selectedTopic": "Selected Topic",
+      "showingQuestions": "Showing questions tagged with this topic.",
+      "selectPrompt": "Select a topic node to view its questions.",
+      "topicId": "Topic",
+      "aria": "Topic prerequisite roadmap"
+    },
     "admin": {
       "title": "Admin Panel",
       "steps": {
@@ -90,6 +114,37 @@
       "proceedToQuestions": "Proceed to Questions",
       "manageQuestionsTooltip": "Manage Subtopics & Questions",
       "unsavedChangesConfirm": "You have unsaved changes. Are you sure you want to leave?",
+      "tabs": {
+        "upload": "Upload Questions",
+        "questionAssignment": "Question-Topic Assignment",
+        "topics": "Topics & Subtopics",
+        "textbooks": "Textbooks & Chapters",
+        "prerequisites": "Prerequisite Tree"
+      },
+      "prereqEditor": {
+        "title": "Prerequisite Tree Editor",
+        "description": "Select a topic, then edit parent topics (prerequisites) and daughter topics. Changes are staged until you click Save.",
+        "pickTopic": "Pick topic",
+        "current": "Current",
+        "parents": "Parent topics (prerequisites)",
+        "children": "Daughter topics (direct children)",
+        "pending": "Pending topic updates",
+        "reset": "Discard Unsaved",
+        "fetchError": "Failed to load topics for prerequisite editing.",
+        "saveError": "Failed to save prerequisite changes.",
+        "view": "View",
+        "editParents": "Edit Parents",
+        "editChildren": "Edit Children",
+        "modeView": "View mode",
+        "modeParent": "Parent edit mode",
+        "modeChild": "Child edit mode",
+        "selected": "Selected",
+        "currentMode": "Mode",
+        "d3Hint": "D3 drag editing: drag from a parent topic and drop onto a child topic to add/remove prerequisite links.",
+        "dragDrop": "Drag & Drop",
+        "cycleError": "This link would create a cycle and was blocked.",
+        "aria": "Prerequisite graph editor"
+      },
       "errors": {
         "fetchQuestions": "Failed to fetch questions.",
         "saveAssignments": "Failed to save assignments.",
@@ -143,6 +198,7 @@
     "class": "Class",
     "classNo": "Class No.",
     "date": "Date",
-    "actions": "Actions"
+    "actions": "Actions",
+    "none": "None"
   }
 }

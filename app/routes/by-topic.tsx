@@ -3,13 +3,16 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import type { Question, Topic } from "~/types";
 import { useAuth } from "~/contexts/AuthContext";
-import QuestionSet from "~/components/QuestionSet"; // Import QuestionSet
-import { fetchQuestions, fetchTopics } from "~/utils/fetchData"; // Adjust path as needed
+import QuestionSet from "~/components/QuestionSet";
+import { fetchQuestions, fetchTopics } from "~/utils/fetchData";
 
 export function meta() {
   return [
     { title: "Mathematics MCQ - By Topic" },
-    { name: "description", content: "Browse mathematics multiple choice questions by topic" },
+    {
+      name: "description",
+      content: "Browse mathematics multiple choice questions by topic",
+    },
   ];
 }
 
@@ -20,13 +23,12 @@ export default function ByTopic() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedTopic, setSelectedTopic] = useState<number>(101); // Initialize as 101
-  const [topics, setTopics] = useState<Topic[]>([]); // Initialize topics state 
+  const [selectedTopic, setSelectedTopic] = useState<number>(101);
+  const [topics, setTopics] = useState<Topic[]>([]);
 
-  // Redirect to login if not authenticated
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate('/login');
+      navigate("/login");
     }
   }, [user, authLoading, navigate]);
 
@@ -35,84 +37,108 @@ export default function ByTopic() {
       setLoading,
       setError,
       setTopics,
-      t
+      t,
     });
-  }, [])
+  }, [t]);
 
   useEffect(() => {
     if (!user) return;
-    
+
     fetchQuestions({
       setLoading,
       setError,
       setQuestions,
       condition: { tId: selectedTopic },
-      t
+      t,
     });
   }, [t, selectedTopic, user]);
 
   const handleTopicChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const topicValue = event.target.value ? parseInt(event.target.value, 10) : 0;
+    const topicValue = event.target.value
+      ? parseInt(event.target.value, 10)
+      : 0;
     setSelectedTopic(topicValue);
   };
 
   const handleQuestionUpdate = (updatedQuestion: Question) => {
-    // Update the question in the local state
-    setQuestions(prevQuestions =>
-      prevQuestions.map(q =>
-        q.qId === updatedQuestion.qId ? updatedQuestion : q
-      )
+    setQuestions((prevQuestions) =>
+      prevQuestions.map((q) =>
+        q.qId === updatedQuestion.qId ? updatedQuestion : q,
+      ),
     );
   };
 
-  // Show loading while checking authentication
   if (authLoading) {
-    return <div className="p-4 text-center"><span className="loading loading-spinner" /></div>;
+    return (
+      <div className="academic-page text-center">
+        <span className="loading loading-spinner" />
+      </div>
+    );
   }
 
   if (error) {
-    return <div className="p-4 text-center text-error">{error}</div>; // Use daisyUI text-error
+    return <div className="academic-page text-center text-error">{error}</div>;
   }
+
+  const selectedTopicTitle = topics.find(
+    (topic) => topic.tId === selectedTopic,
+  );
+
   return (
-    <div>
-      <div className="no-print">
-        <h1 className="text-2xl font-bold p-4">{t('pages.byTopic.title')}</h1> {/* Corrected key */}
-        <div className="p-4">
-          <label htmlFor="topic-select" className="select select-primary w-1/2">
-            <span className="label">{t('pages.byTopic.selectLabel')}</span>
+    <div className="academic-page">
+      <h1 className="text-3xl font-semibold serif-headline no-print mb-4">
+        {t("pages.byTopic.title")}
+      </h1>
+
+      <div className="academic-grid">
+        <aside className="academic-sidebar no-print">
+          <div className="academic-panel">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[var(--on-surface-variant)] mb-2">
+              {t("pages.byTopic.selectLabel")}
+            </div>
             <select
               id="topic-select"
-              value={selectedTopic ?? ''} // Handle null value for select
+              value={selectedTopic ?? ""}
               onChange={handleTopicChange}
-              className="p-2 select select-lg select-bordered" // Use daisyUI select
-              disabled={loading} // Disable if no years loaded
+              className="select select-bordered w-full"
+              disabled={loading}
             >
-              {topics.map(topic => (
+              {topics.map((topic) => (
                 <option key={topic.tId} value={topic.tId}>
                   {`${topic.tTitleC} / ${topic.tTitleE}`}
                 </option>
               ))}
             </select>
-          </label>
+          </div>
+        </aside>
 
-        </div>
-      </div>
-      {
-        !loading && topics.length &&
-        <div className="p-4">
-          {selectedTopic && questions.length > 0 ? (
-            <QuestionSet
-              title={(({ tTitleC, tTitleE }) => (`${tTitleC} / ${tTitleE}`))(topics.find(t => t.tId == selectedTopic) as Topic) ?? ""} // Use selected topic as title
-              questions={questions} // Pass pre-filtered questions based on state
-              sortBy="year-qnum" // Explicitly set sorting by year then qNum
-              onQuestionUpdate={handleQuestionUpdate}
-            />
+        <main>
+          {!loading && topics.length > 0 ? (
+            selectedTopic && questions.length > 0 ? (
+              <QuestionSet
+                title={
+                  selectedTopicTitle
+                    ? `${selectedTopicTitle.tTitleC} / ${selectedTopicTitle.tTitleE}`
+                    : ""
+                }
+                questions={questions}
+                sortBy="year-qnum"
+                onQuestionUpdate={handleQuestionUpdate}
+              />
+            ) : (
+              <p className="no-print text-[var(--on-surface-variant)]">
+                {selectedTopic
+                  ? t("pages.byTopic.noQuestionsForTopic")
+                  : t("pages.byTopic.selectTopicPrompt")}
+              </p>
+            )
           ) : (
-            <p className="no-print">{selectedTopic ? t('pages.byTopic.noQuestionsForTopic') : t('pages.byTopic.selectTopicPrompt')}</p>)
-
-          }
-        </div>
-      }
+            <div className="text-center p-6">
+              <span className="loading loading-spinner" />
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

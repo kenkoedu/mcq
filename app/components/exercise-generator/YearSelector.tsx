@@ -1,6 +1,6 @@
-import React from 'react';
-import Select from 'react-select';
-import type { TFunction } from 'i18next';
+import React from "react";
+import Select from "react-select";
+import type { TFunction } from "i18next";
 
 type SelectOption = { value: number; label: string };
 
@@ -18,8 +18,10 @@ const YearSelector: React.FC<YearSelectorProps> = ({
   t,
 }) => {
   return (
-    <fieldset className="fieldset bg-base-200 border-primary rounded-box border p-4 text-base-content">
-      <legend className="fieldset-legend">{t('pages.exerciseGenerator.form.yearsLabel', 'Years')}</legend>
+    <fieldset className="fieldset bg-[var(--surface-container-low)] border border-[var(--outline-variant)] rounded-box p-4 text-base-content">
+      <legend className="fieldset-legend text-xs tracking-wide uppercase">
+        {t("pages.exerciseGenerator.form.yearsLabel", "Years")}
+      </legend>
       <Select<SelectOption, true>
         id="years"
         instanceId="years-select"
@@ -29,7 +31,10 @@ const YearSelector: React.FC<YearSelectorProps> = ({
         onChange={handleYearChange}
         className="mt-1"
         classNamePrefix="react-select"
-        placeholder={t('pages.exerciseGenerator.form.selectYears', 'Select year(s)')}
+        placeholder={t(
+          "pages.exerciseGenerator.form.selectYears",
+          "Select year(s)",
+        )}
       />
     </fieldset>
   );

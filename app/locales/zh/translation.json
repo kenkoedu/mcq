@@ -4,6 +4,8 @@
     "byYear": "按年份",
     "byTopic": "按主題",
     "exerciseGenerator": "製作練習",
+    "analysis": "分析",
+    "roadmap": "學習路線圖",
     "settings": {
       "showMetadata": "顯示題目資料",
       "showPercent": "顯示百分比",
@@ -85,6 +87,28 @@
         "showAnswer": "顯示答案"
       }
     },
+    "analysis": {
+      "title": "分析",
+      "description": "預設檢視：按 tId 顯示 hkPercent 的平均值。你可拖放欄位到列／欄／值進一步分析。",
+      "chartTitle": "D3 圖表：按課題顯示 hkPercent 平均值",
+      "chartDescription": "使用 D3 產生長條圖，總結每個課題的 hkPercent 平均值。"
+    },
+    "roadmap": {
+      "title": "課題路線圖",
+      "description": "以專業方式展示課題先修關係。點擊節點可查看該課題題目。",
+      "legendJunior": "初中課題",
+      "legendSenior": "高中課題",
+      "legendSelected": "已選課題",
+      "legendParent": "父課題",
+      "legendChild": "子課題",
+      "backFocus": "返回上一個焦點",
+      "resetFocus": "重設完整地圖",
+      "selectedTopic": "已選課題",
+      "showingQuestions": "顯示此課題所屬的題目。",
+      "selectPrompt": "請點擊課題節點以查看題目。",
+      "topicId": "課題",
+      "aria": "課題先修路線圖"
+    },
     "admin": {
       "title": "管理面板",
       "steps": {
@@ -97,6 +121,37 @@
       "proceedToQuestions": "前往管理題目",
       "manageQuestionsTooltip": "管理子課題及題目",
       "unsavedChangesConfirm": "您有未儲存的變更。確定要離開嗎？",
+      "tabs": {
+        "upload": "上載題目",
+        "questionAssignment": "題目-課題分配",
+        "topics": "課題與子課題",
+        "textbooks": "教科書與章節",
+        "prerequisites": "先修關係樹"
+      },
+      "prereqEditor": {
+        "title": "先修關係樹編輯器",
+        "description": "先選擇課題，然後編輯父課題（先修）與子課題。變更會先暫存，按儲存後才會寫入。",
+        "pickTopic": "選擇課題",
+        "current": "目前課題",
+        "parents": "父課題（先修）",
+        "children": "子課題（直接）",
+        "pending": "待更新課題數",
+        "reset": "捨棄未儲存變更",
+        "fetchError": "無法載入先修關係編輯資料。",
+        "saveError": "無法儲存先修關係變更。",
+        "view": "檢視",
+        "editParents": "編輯父課題",
+        "editChildren": "編輯子課題",
+        "modeView": "檢視模式",
+        "modeParent": "父課題編輯模式",
+        "modeChild": "子課題編輯模式",
+        "selected": "已選",
+        "currentMode": "模式",
+        "d3Hint": "D3 拖放編輯：由父課題拖曳到子課題即可新增／移除先修連線。",
+        "dragDrop": "拖放",
+        "cycleError": "此連線會造成循環依賴，已被阻止。",
+        "aria": "先修關係圖編輯器"
+      },
       "errors": {
         "fetchQuestions": "讀取題目失敗。",
         "saveAssignments": "儲存分配失敗。",
@@ -143,6 +198,7 @@
     "class": "班別",
     "classNo": "班號",
     "date": "日期",
-    "actions": "操作"
+    "actions": "操作",
+    "none": "無"
   }
 }
