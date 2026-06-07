@@ -3,14 +3,12 @@ import { useTranslation } from "react-i18next";
 import MarkdownRenderer from "./MarkdownRenderer";
 import type { Question } from "~/types";
 import {
-  FaCalendarAlt,
   FaHashtag,
   FaChartBar,
   FaCheck,
   FaPrint,
   FaBan,
   FaEdit,
-  FaTimes,
 } from "react-icons/fa";
 import { useDisplaySettings } from "~/contexts/DisplaySettingsContext";
 import { useAuth } from "~/contexts/AuthContext";
@@ -32,6 +30,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
   const { isAdmin } = useAuth();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSolutionOpen, setIsSolutionOpen] = useState(false);
+  const [isPrint, setIsPrint] = useState(true);
 
   const imageSuffix = i18n.language.startsWith("zh") ? "c" : "e";
   const imgUrl = new URL(
@@ -46,7 +45,9 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
   const solutionTitle = i18n.language.startsWith("zh") ? "解答" : "Solution";
 
   return (
-    <article className="question-card relative break-inside-avoid ps-4 pt-4 pb-2 pe-4">
+    <article
+      className={`question-card relative break-inside-avoid ps-4 pt-4 pb-2 pe-4 ${isPrint ? "" : "no-print opacity-40"}`}
+    >
       <EditQuestionModal
         question={question}
         isOpen={isEditModalOpen}
@@ -57,9 +58,14 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
         }}
       />
 
-      <div className="flex gap-3">
+      <div className="flex gap-3" id="print-button">
         <label className="toggle text-base-content mr-1 no-print mt-1">
-          <input type="checkbox" defaultChecked />
+          <input
+            type="checkbox"
+            defaultChecked
+            checked={isPrint}
+            onChange={() => setIsPrint(!isPrint)}
+          />
           <div className="flex items-center justify-center">
             <FaBan />
           </div>
@@ -68,7 +74,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
           </div>
         </label>
 
-        <div className="font-semibold text-[var(--on-surface-variant)] mt-1">
+        <div className="font-semibold text-(--on-surface-variant) mt-1">
           {index + 1}.
         </div>
 
@@ -77,7 +83,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
             <img
               src={imgUrl}
               alt={`Question ${question.qId}`}
-              className="max-w-full h-auto rounded-md border border-[var(--outline-variant)] bg-white p-2"
+              className="max-w-full h-auto rounded-md border border-(--outline-variant) bg-white p-2"
             />
           ) : (
             <div className="question-contents">
@@ -153,7 +159,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
       )}
 
       {isSolutionOpen && (
-        <div className="mt-4 p-4 rounded-lg bg-base-200/50 border border-[var(--outline-variant)] text-base-content no-print transition-all duration-300 ease-in-out">
+        <div className="mt-4 p-4 rounded-lg bg-base-200/50 border border-(--outline-variant) text-base-content no-print transition-all duration-300 ease-in-out">
           {solution ? (
             <div className="prose prose-sm max-w-none solution-content">
               <MarkdownRenderer>{solution}</MarkdownRenderer>

@@ -32,7 +32,7 @@ export default function QuestionSet({
   return (
     <section>
       {title && (
-        <h3 className="text-2xl md:text-3xl font-semibold serif-headline border-b border-[var(--outline-variant)] pb-2 mb-4 break-after-avoid">
+        <h3 className="text-2xl md:text-3xl font-semibold serif-headline border-b border-(--outline-variant) pb-2 mb-4 break-after-avoid">
           {title}
         </h3>
       )}
@@ -51,7 +51,7 @@ export default function QuestionSet({
       ))}
 
       {sortedQuestions.length === 0 && (
-        <p className="text-[var(--on-surface-variant)] text-sm">
+        <p className="text-(--on-surface-variant) text-sm">
           {t("common.noData", {
             defaultValue: i18n.language.startsWith("zh")
               ? "沒有資料"
