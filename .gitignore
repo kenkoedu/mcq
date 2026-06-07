@@ -22,3 +22,6 @@ skills-lock.json
 /functions/.env.*
 # clerk configuration (can include secrets)
 /.clerk/
+
+# Cloudflare credentials/configs
+cloudflare.json
