@@ -5,6 +5,7 @@ import type { Question } from "~/types";
 import { useRequireAuth } from "~/hooks/useRequireAuth";
 import QuestionSet from "~/components/questions/QuestionSet";
 import { fetchQuestions } from "~/utils/fetchData";
+import { useDisplaySettings } from "~/contexts/DisplaySettingsContext";
 
 const firstYear = 2012;
 
@@ -22,6 +23,7 @@ export function meta() {
 export default function ByYear() {
   const { t } = useTranslation();
   const { user, authLoading } = useRequireAuth();
+  const { printTwoColumns } = useDisplaySettings();
   const [searchParams, setSearchParams] = useSearchParams();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -110,6 +112,7 @@ export default function ByYear() {
                 questions={questions}
                 sortBy="year-qnum"
                 onQuestionUpdate={handleQuestionUpdate}
+                columns={printTwoColumns ? 2 : 1}
               />
             ) : (
               <p className="no-print text-(--on-surface-variant)">

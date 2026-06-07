@@ -7,6 +7,7 @@ import { useRequireAuth } from "~/hooks/useRequireAuth";
 import QuestionSet from "~/components/questions/QuestionSet";
 import { getTopicsFromSupabase } from "~/utils/topicService";
 import { getQuestions } from "~/utils/fetchData";
+import { useDisplaySettings } from "~/contexts/DisplaySettingsContext";
 import type { Question, Topic } from "~/types";
 
 export function meta() {
@@ -112,6 +113,7 @@ function collectDescendants(
 export default function Roadmap() {
   const { t, i18n } = useTranslation();
   const { user, authLoading } = useRequireAuth();
+  const { printTwoColumns } = useDisplaySettings();
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -840,6 +842,7 @@ export default function Roadmap() {
             title={toTopicLabel(selectedTopic, i18n.language)}
             questions={topicQuestions}
             sortBy="year-qnum"
+            columns={printTwoColumns ? 2 : 1}
           />
         ) : null}
       </div>

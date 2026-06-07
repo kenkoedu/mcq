@@ -21,10 +21,12 @@ const NavbarContent = () => {
     showMetadata,
     showPercent,
     showAnswer,
+    printTwoColumns,
     language,
     toggleMetadata,
     togglePercent,
     toggleAnswer,
+    togglePrintTwoColumns,
     toggleLanguage,
   } = useDisplaySettings();
   const drawerCheckboxRef = React.useRef<HTMLInputElement>(null);
@@ -179,6 +181,19 @@ const NavbarContent = () => {
                           checked={showAnswer}
                           onChange={toggleAnswer}
                           disabled={!showMetadata}
+                        />
+                      </label>
+                    </li>
+                    <li>
+                      <label className="label cursor-pointer">
+                        <span className="label-text">
+                          {t("navbar.settings.printTwoColumns")}
+                        </span>
+                        <input
+                          type="checkbox"
+                          className="toggle toggle-primary"
+                          checked={printTwoColumns}
+                          onChange={togglePrintTwoColumns}
                         />
                       </label>
                     </li>

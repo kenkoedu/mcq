@@ -11,6 +11,8 @@ interface DisplaySettingsFormProps {
   toggleAnswer: () => void;
   sortBy: "year-qnum" | "hkPercent";
   handleSortChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  printColumns: number;
+  handleColumnsChange: (columns: number) => void;
   t: TFunction;
 }
 
@@ -23,6 +25,8 @@ const DisplaySettingsForm: React.FC<DisplaySettingsFormProps> = ({
   toggleAnswer,
   sortBy,
   handleSortChange,
+  printColumns,
+  handleColumnsChange,
   t,
 }) => {
   return (
@@ -85,6 +89,27 @@ const DisplaySettingsForm: React.FC<DisplaySettingsFormProps> = ({
         </option>
         <option value="hkPercent">
           {t("pages.exerciseGenerator.form.sortByHkPercent")}
+        </option>
+      </select>
+      <div className="h-px bg-(--outline-variant) my-3"></div>
+      {/* Layout Columns Selector */}
+      <label
+        htmlFor="columns-select"
+        className="label text-xs font-medium uppercase tracking-wide text-(--on-surface-variant)"
+      >
+        {t("pages.exerciseGenerator.form.columnsLabel", "Layout Columns")}
+      </label>
+      <select
+        id="columns-select"
+        className="select select-bordered"
+        value={printColumns}
+        onChange={(e) => handleColumnsChange(Number(e.target.value))}
+      >
+        <option value={1}>
+          {t("pages.exerciseGenerator.form.columnsOne", "1 Column")}
+        </option>
+        <option value={2}>
+          {t("pages.exerciseGenerator.form.columnsTwo", "2 Columns")}
         </option>
       </select>
     </fieldset>

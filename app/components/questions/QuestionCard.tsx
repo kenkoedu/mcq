@@ -32,7 +32,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
 
   const imageSuffix = i18n.language.startsWith("zh") ? "c" : "e";
   const imgUrl = new URL(
-    `../assets/images/questions/${question.qId}${imageSuffix}.png?no-inline`,
+    `../../assets/images/questions/${question.qId}${imageSuffix}.png?no-inline`,
     import.meta.url,
   ).href;
 

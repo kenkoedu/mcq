@@ -6,10 +6,12 @@ interface DisplaySettings {
   showMetadata: boolean;
   showPercent: boolean;
   showAnswer: boolean;
+  printTwoColumns: boolean;
   language: string; // Add language state
   toggleMetadata: () => void;
   togglePercent: () => void;
   toggleAnswer: () => void;
+  togglePrintTwoColumns: () => void;
   toggleLanguage: () => void; // Add language toggle function
 }
 
@@ -24,11 +26,13 @@ export const DisplaySettingsProvider: React.FC<{ children: ReactNode }> = ({
   const [showMetadata, setShowMetadata] = useState(true);
   const [showPercent, setShowPercent] = useState(true);
   const [showAnswer, setShowAnswer] = useState(true);
+  const [printTwoColumns, setPrintTwoColumns] = useState(false);
   const [language, setLanguage] = useState(i18n.language); // Initialize language state
 
   const toggleMetadata = () => setShowMetadata((prev) => !prev);
   const togglePercent = () => setShowPercent((prev) => !prev);
   const toggleAnswer = () => setShowAnswer((prev) => !prev);
+  const togglePrintTwoColumns = () => setPrintTwoColumns((prev) => !prev);
 
   // Language toggle logic moved here
   const toggleLanguage = () => {
@@ -47,10 +51,12 @@ export const DisplaySettingsProvider: React.FC<{ children: ReactNode }> = ({
         showMetadata,
         showPercent: effectiveShowPercent,
         showAnswer: effectiveShowAnswer,
+        printTwoColumns,
         language, // Provide language state
         toggleMetadata,
         togglePercent,
         toggleAnswer,
+        togglePrintTwoColumns,
         toggleLanguage, // Provide toggle function
       }}
     >

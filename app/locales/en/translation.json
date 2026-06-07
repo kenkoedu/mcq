@@ -9,7 +9,8 @@
     "settings": {
       "showMetadata": "Show Metadata",
       "showPercent": "Show Percent (%)",
-      "showAnswer": "Show Answer"
+      "showAnswer": "Show Answer",
+      "printTwoColumns": "Print in 2 Columns"
     }
   },
   "error": {
@@ -64,7 +65,10 @@
         "sortByHkPercent": "HK Percent (Highest First)",
         "selectChaptersFirst": "Select chapter(s) first",
         "selectTopics": "Select topic(s)",
-        "selectChapters": "Select chapter(s)"
+        "selectChapters": "Select chapter(s)",
+        "columnsLabel": "Layout Columns",
+        "columnsOne": "1 Column",
+        "columnsTwo": "2 Columns"
       },
       "previewTitle": "Preview",
       "resultsTitle": "Selected Questions",

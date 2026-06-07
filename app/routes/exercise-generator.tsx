@@ -97,9 +97,11 @@ export default function ExerciseGenerator() {
     showMetadata,
     showPercent,
     showAnswer,
+    printTwoColumns,
     toggleMetadata,
     togglePercent,
     toggleAnswer,
+    togglePrintTwoColumns,
   } = useDisplaySettings();
   const [sortBy, setSortBy] = useState<"year-qnum" | "hkPercent">("year-qnum");
   const [questions, setQuestions] = useState<Question[][]>([]);
@@ -268,6 +270,15 @@ export default function ExerciseGenerator() {
                 toggleAnswer={toggleAnswer}
                 sortBy={sortBy}
                 handleSortChange={handleSortChange}
+                printColumns={printTwoColumns ? 2 : 1}
+                handleColumnsChange={(cols) => {
+                  if (
+                    (cols === 2 && !printTwoColumns) ||
+                    (cols === 1 && printTwoColumns)
+                  ) {
+                    togglePrintTwoColumns();
+                  }
+                }}
                 t={t}
               />
             </div>
@@ -326,33 +337,35 @@ export default function ExerciseGenerator() {
           {error && <div className="p-4 text-center text-error">{error}</div>}
 
           {/* Conditionally render QuestionSet */}
-          {showQuestions &&
-            !error &&
-            selectedTopicIds.length > 0 &&
-            selectedTopicIds.map((topicId, index) => {
-              const topic = topics.find((topic) => topic.tId === topicId);
-              const currentQuestions = questions[index]; // Get questions for this topicId
+          {showQuestions && !error && selectedTopicIds.length > 0 && (
+            <div className="space-y-8 mt-6">
+              {selectedTopicIds.map((topicId, index) => {
+                const topic = topics.find((topic) => topic.tId === topicId);
+                const currentQuestions = questions[index]; // Get questions for this topicId
 
-              // Handle case where questions might still be loading or failed for a specific topic
-              if (!currentQuestions) {
-                // Optionally show a loading indicator per topic or handle empty state
+                // Handle case where questions might still be loading or failed for a specific topic
+                if (!currentQuestions) {
+                  // Optionally show a loading indicator per topic or handle empty state
+                  return (
+                    <div key={topicId} className="text-center p-4">
+                      {t("common.loading", "Loading...")} {topic?.tTitleC}
+                    </div>
+                  );
+                }
+
                 return (
-                  <div key={topicId} className="text-center p-4">
-                    {t("common.loading", "Loading...")} {topic?.tTitleC}
+                  <div key={topicId} className="mb-4">
+                    <QuestionSet
+                      title={`${topic?.tTitleC} (${topic?.tTitleE})`}
+                      questions={currentQuestions}
+                      sortBy={sortBy}
+                      columns={printTwoColumns ? 2 : 1}
+                    />
                   </div>
                 );
-              }
-
-              return (
-                <div key={topicId} className="mb-4">
-                  <QuestionSet
-                    title={`${topic?.tTitleC} (${topic?.tTitleE})`}
-                    questions={currentQuestions}
-                    sortBy={sortBy}
-                  />
-                </div>
-              );
-            })}
+              })}
+            </div>
+          )}
           {/* Handle case where preview is shown but questions array is empty (still loading/no results) */}
           {showQuestions &&
             !error &&

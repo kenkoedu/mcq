@@ -9,7 +9,8 @@
     "settings": {
       "showMetadata": "顯示題目資料",
       "showPercent": "顯示百分比",
-      "showAnswer": "顯示答案"
+      "showAnswer": "顯示答案",
+      "printTwoColumns": "雙欄排版"
     }
   },
   "error": {
@@ -71,7 +72,10 @@
         "sortByHkPercent": "香港百分比 (高至低)",
         "selectChaptersFirst": "請先選擇章節",
         "selectTopics": "請選擇課題",
-        "selectChapters": "請選擇章節"
+        "selectChapters": "請選擇章節",
+        "columnsLabel": "排版欄數",
+        "columnsOne": "1 欄 (單欄)",
+        "columnsTwo": "2 欄 (雙欄)"
       },
       "previewTitle": "預覽",
       "resultsTitle": "已選題目",

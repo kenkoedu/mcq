@@ -9,6 +9,7 @@ interface QuestionSetProps {
   sortBy?: "year-qnum" | "hkPercent";
   questions?: Question[];
   onQuestionUpdate?: (updatedQuestion: Question) => void;
+  columns?: number;
 }
 
 export default function QuestionSet({
@@ -16,6 +17,7 @@ export default function QuestionSet({
   sortBy = "year-qnum",
   questions = [],
   onQuestionUpdate,
+  columns = 1,
 }: QuestionSetProps) {
   const { t, i18n } = useTranslation();
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
@@ -52,18 +54,34 @@ export default function QuestionSet({
         />
       )}
 
-      {sortedQuestions.map((question, index) => (
-        <div key={question.qId} className="break-inside-avoid mb-2">
-          <QuestionCard
-            question={question}
-            index={index}
-            onEditClick={setEditingQuestion}
-          />
-          {/*{sortedQuestions.length - 1 !== index && (
-            <div className="h-px bg-(--outline-variant) mt-4" />
-          )}*/}
-        </div>
-      ))}
+      <div
+        className={
+          columns === 2
+            ? "grid grid-cols-1 lg:grid-cols-2 print:grid-cols-2 gap-x-8 gap-y-6"
+            : "space-y-4"
+        }
+      >
+        {sortedQuestions.map((question, index) => {
+          const isUsingImage =
+            question.hasImage || i18n.language.startsWith("en");
+          return (
+            <div
+              key={question.qId}
+              className={`break-inside-avoid ${
+                columns === 2 && isUsingImage
+                  ? "col-span-1 lg:col-span-2 print:col-span-2"
+                  : ""
+              }`}
+            >
+              <QuestionCard
+                question={question}
+                index={index}
+                onEditClick={setEditingQuestion}
+              />
+            </div>
+          );
+        })}
+      </div>
 
       {sortedQuestions.length === 0 && (
         <p className="text-(--on-surface-variant) text-sm">
