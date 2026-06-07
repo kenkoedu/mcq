@@ -10,11 +10,11 @@ import {
   FaPrint,
   FaBan,
   FaEdit,
+  FaTimes,
 } from "react-icons/fa";
 import { useDisplaySettings } from "~/contexts/DisplaySettingsContext";
 import { useAuth } from "~/contexts/AuthContext";
 import EditQuestionModal from "./EditQuestionModal";
-import SolutionModal from "./SolutionModal";
 
 interface QuestionCardProps {
   index: number;
@@ -31,13 +31,19 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
   const { showMetadata, showPercent, showAnswer } = useDisplaySettings();
   const { isAdmin } = useAuth();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isSolutionModalOpen, setIsSolutionModalOpen] = useState(false);
+  const [isSolutionOpen, setIsSolutionOpen] = useState(false);
 
   const imageSuffix = i18n.language.startsWith("zh") ? "c" : "e";
   const imgUrl = new URL(
     `../assets/images/questions/${question.qId}${imageSuffix}.png?no-inline`,
     import.meta.url,
   ).href;
+
+  const solution = i18n.language.startsWith("zh")
+    ? question.solutionC
+    : question.solutionE;
+
+  const solutionTitle = i18n.language.startsWith("zh") ? "解答" : "Solution";
 
   return (
     <article className="question-card relative break-inside-avoid ps-4 pt-4 pb-2 pe-4">
@@ -49,11 +55,6 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
           onQuestionUpdate?.(updatedQuestion);
           setIsEditModalOpen(false);
         }}
-      />
-      <SolutionModal
-        question={question}
-        isOpen={isSolutionModalOpen}
-        onClose={() => setIsSolutionModalOpen(false)}
       />
 
       <div className="flex gap-3">
@@ -132,13 +133,37 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
           )}
           {showAnswer && (
             <button
-              onClick={() => setIsSolutionModalOpen(true)}
-              className="badge badge-outline cursor-pointer hover:border-primary hover:text-primary transition-colors"
-              title="Click to view solution"
+              onClick={() => setIsSolutionOpen(!isSolutionOpen)}
+              className={`badge badge-outline cursor-pointer transition-all duration-200 ${
+                isSolutionOpen
+                  ? "badge-primary border-primary bg-primary text-primary-content font-semibold"
+                  : "hover:border-primary hover:text-primary"
+              }`}
+              title={
+                isSolutionOpen
+                  ? "Click to hide solution"
+                  : "Click to view solution"
+              }
             >
               <FaCheck className="h-3 w-3 mr-1" />
               {question.ans}
             </button>
+          )}
+        </div>
+      )}
+
+      {isSolutionOpen && (
+        <div className="mt-4 p-4 rounded-lg bg-base-200/50 border border-[var(--outline-variant)] text-base-content no-print transition-all duration-300 ease-in-out">
+          {solution ? (
+            <div className="prose prose-sm max-w-none solution-content">
+              <MarkdownRenderer>{solution}</MarkdownRenderer>
+            </div>
+          ) : (
+            <div className="text-sm text-base-content/70 italic">
+              {i18n.language.startsWith("zh")
+                ? "此问题没有解答。"
+                : "No solution available for this question."}
+            </div>
           )}
         </div>
       )}
