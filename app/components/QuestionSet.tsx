@@ -1,6 +1,8 @@
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Question } from "~/types";
 import QuestionCard from "./QuestionCard";
+import EditQuestionModal from "./EditQuestionModal";
 
 interface QuestionSetProps {
   title?: string;
@@ -16,6 +18,7 @@ export default function QuestionSet({
   onQuestionUpdate,
 }: QuestionSetProps) {
   const { t, i18n } = useTranslation();
+  const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
 
   const sortQuestions = (a: Question, b: Question): number => {
     if (sortBy === "hkPercent") {
@@ -37,12 +40,24 @@ export default function QuestionSet({
         </h3>
       )}
 
+      {editingQuestion && (
+        <EditQuestionModal
+          question={editingQuestion}
+          isOpen={!!editingQuestion}
+          onClose={() => setEditingQuestion(null)}
+          onSave={(updatedQuestion) => {
+            onQuestionUpdate?.(updatedQuestion);
+            setEditingQuestion(null);
+          }}
+        />
+      )}
+
       {sortedQuestions.map((question, index) => (
         <div key={question.qId} className="break-inside-avoid mb-2">
           <QuestionCard
             question={question}
             index={index}
-            onQuestionUpdate={onQuestionUpdate}
+            onEditClick={setEditingQuestion}
           />
           {/*{sortedQuestions.length - 1 !== index && (
             <div className="h-px bg-[var(--outline-variant)] mt-4" />

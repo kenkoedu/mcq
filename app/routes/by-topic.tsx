@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router";
 import type { Question, Topic } from "~/types";
 import { useRequireAuth } from "~/hooks/useRequireAuth";
 import QuestionSet from "~/components/QuestionSet";
@@ -18,11 +19,15 @@ export function meta() {
 export default function ByTopic() {
   const { t } = useTranslation();
   const { user, authLoading } = useRequireAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedTopic, setSelectedTopic] = useState<number>(101);
   const [topics, setTopics] = useState<Topic[]>([]);
+
+  const selectedTopic = searchParams.get("topic")
+    ? parseInt(searchParams.get("topic")!, 10)
+    : 101;
 
   useEffect(() => {
     fetchTopics({
@@ -46,10 +51,8 @@ export default function ByTopic() {
   }, [t, selectedTopic, user]);
 
   const handleTopicChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const topicValue = event.target.value
-      ? parseInt(event.target.value, 10)
-      : 0;
-    setSelectedTopic(topicValue);
+    const topicValue = event.target.value || "101";
+    setSearchParams({ topic: topicValue });
   };
 
   const handleQuestionUpdate = (updatedQuestion: Question) => {

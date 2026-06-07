@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router";
 import type { Question } from "~/types";
 import { useRequireAuth } from "~/hooks/useRequireAuth";
 import QuestionSet from "~/components/QuestionSet";
@@ -21,10 +22,14 @@ export function meta() {
 export default function ByYear() {
   const { t } = useTranslation();
   const { user, authLoading } = useRequireAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedYear, setSelectedYear] = useState<number>(2012);
+
+  const selectedYear = searchParams.get("year")
+    ? parseInt(searchParams.get("year")!, 10)
+    : 2012;
 
   const currentYear = new Date().getFullYear();
   const years = Array.from(
@@ -45,10 +50,8 @@ export default function ByYear() {
   }, [t, selectedYear, user]);
 
   const handleYearChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const yearValue = event.target.value
-      ? parseInt(event.target.value, 10)
-      : firstYear;
-    setSelectedYear(yearValue);
+    const yearValue = event.target.value || "2012";
+    setSearchParams({ year: yearValue });
   };
 
   const handleQuestionUpdate = (updatedQuestion: Question) => {

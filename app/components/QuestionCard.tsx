@@ -12,23 +12,21 @@ import {
 } from "react-icons/fa";
 import { useDisplaySettings } from "~/contexts/DisplaySettingsContext";
 import { useAuth } from "~/contexts/AuthContext";
-import EditQuestionModal from "./EditQuestionModal";
 
 interface QuestionCardProps {
   index: number;
   question: Question;
-  onQuestionUpdate?: (updatedQuestion: Question) => void;
+  onEditClick?: (question: Question) => void;
 }
 
 const QuestionCard: React.FC<QuestionCardProps> = ({
   index,
   question,
-  onQuestionUpdate,
+  onEditClick,
 }) => {
   const { i18n } = useTranslation();
   const { showMetadata, showPercent, showAnswer } = useDisplaySettings();
   const { isAdmin } = useAuth();
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSolutionOpen, setIsSolutionOpen] = useState(false);
   const [isPrint, setIsPrint] = useState(true);
 
@@ -46,18 +44,8 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
 
   return (
     <article
-      className={`question-card relative break-inside-avoid ps-4 pt-4 pb-2 pe-4 ${isPrint ? "" : "no-print opacity-40"}`}
+      className={`question-card relative break-inside-avoid ps-4 pt-4 pb-2 pe-4 ${!isPrint ? "no-print opacity-50" : ""}`}
     >
-      <EditQuestionModal
-        question={question}
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        onSave={(updatedQuestion) => {
-          onQuestionUpdate?.(updatedQuestion);
-          setIsEditModalOpen(false);
-        }}
-      />
-
       <div className="flex gap-3" id="print-button">
         <label className="toggle text-base-content mr-1 no-print mt-1">
           <input
@@ -119,7 +107,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
         <div className="mt-2 flex flex-wrap gap-2 justify-end">
           {isAdmin && (
             <button
-              onClick={() => setIsEditModalOpen(true)}
+              onClick={() => onEditClick?.(question)}
               className="btn btn-xs btn-outline btn-primary no-print"
               title="Edit this question"
             >
