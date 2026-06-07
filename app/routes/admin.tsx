@@ -1,4 +1,4 @@
-import AdminPanelRewrite from '~/components/AdminPanelRewrite';
+import AdminPanel from "~/components/admin/AdminPanel";
 
 export function meta() {
   return [
@@ -8,5 +8,5 @@ export function meta() {
 }
 
 export default function AdminPage() {
-  return <AdminPanelRewrite />;
+  return <AdminPanel />;
 }

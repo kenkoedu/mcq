@@ -26,7 +26,7 @@ const DisplaySettingsForm: React.FC<DisplaySettingsFormProps> = ({
   t,
 }) => {
   return (
-    <fieldset className="fieldset bg-[var(--surface-container-low)] border border-[var(--outline-variant)] rounded-box p-4 text-base-content">
+    <fieldset className="fieldset bg-(--surface-container-low)] border border-[var(--outline-variant) rounded-box p-4 text-base-content">
       <legend className="fieldset-legend text-xs tracking-wide uppercase">
         {t("pages.exerciseGenerator.form.settingsLabel", "Display Settings")}
       </legend>
@@ -66,11 +66,11 @@ const DisplaySettingsForm: React.FC<DisplaySettingsFormProps> = ({
         <FaCheck />
         <span className="label-text">{t("navbar.settings.showAnswer")}</span>
       </label>
-      <div className="h-px bg-[var(--outline-variant)] my-3"></div>
+      <div className="h-px bg-(--outline-variant) my-3"></div>
       {/* Sort Selector */}
       <label
         htmlFor="sort-select"
-        className="label text-xs font-medium uppercase tracking-wide text-[var(--on-surface-variant)]"
+        className="label text-xs font-medium uppercase tracking-wide text-(--on-surface-variant)"
       >
         {t("pages.exerciseGenerator.form.sortByLabel", "Sort By")}
       </label>

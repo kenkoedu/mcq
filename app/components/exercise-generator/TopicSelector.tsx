@@ -80,7 +80,7 @@ const TopicSelector: React.FC<TopicSelectorProps> = ({
   const isLoading = loadingTopics || loadingChapters;
 
   return (
-    <fieldset className="fieldset bg-[var(--surface-container-low)] border border-[var(--outline-variant)] rounded-box p-4 text-base-content">
+    <fieldset className="fieldset bg-(--surface-container-low) border border-var(--outline-variant) rounded-box p-4 text-base-content">
       <legend className="fieldset-legend text-xs tracking-wide uppercase">
         {t("pages.exerciseGenerator.form.topicsLabel", "Select Topics")}
       </legend>
@@ -88,7 +88,7 @@ const TopicSelector: React.FC<TopicSelectorProps> = ({
       {/* Textbook Selector */}
       <label
         htmlFor="textbook"
-        className="label text-xs font-medium uppercase tracking-wide text-[var(--on-surface-variant)]"
+        className="label text-xs font-medium uppercase tracking-wide text-(--on-surface-variant)"
       >
         {t("pages.exerciseGenerator.form.textbookLabel", "Textbook")}
       </label>
@@ -112,7 +112,7 @@ const TopicSelector: React.FC<TopicSelectorProps> = ({
       {/* Chapter Selector */}
       <label
         htmlFor="chapters"
-        className="label text-xs font-medium uppercase tracking-wide text-[var(--on-surface-variant)]"
+        className="label text-xs font-medium uppercase tracking-wide text-(--on-surface-variant)"
       >
         {t("pages.exerciseGenerator.form.chaptersLabel", "Chapters")}
       </label>
@@ -146,7 +146,7 @@ const TopicSelector: React.FC<TopicSelectorProps> = ({
         >
           <label
             htmlFor="topics"
-            className="label text-xs font-medium uppercase tracking-wide text-[var(--on-surface-variant)]"
+            className="label text-xs font-medium uppercase tracking-wide text-(--on-surface-variant)"
           >
             {t("pages.exerciseGenerator.form.topicsLabel")}
           </label>

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import MarkdownRenderer from "./MarkdownRenderer";
+import MarkdownRenderer from "~/components/ui/MarkdownRenderer";
 import type { Question } from "~/types";
 import {
   FaHashtag,

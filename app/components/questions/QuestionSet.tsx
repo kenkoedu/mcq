@@ -60,7 +60,7 @@ export default function QuestionSet({
             onEditClick={setEditingQuestion}
           />
           {/*{sortedQuestions.length - 1 !== index && (
-            <div className="h-px bg-[var(--outline-variant)] mt-4" />
+            <div className="h-px bg-(--outline-variant) mt-4" />
           )}*/}
         </div>
       ))}

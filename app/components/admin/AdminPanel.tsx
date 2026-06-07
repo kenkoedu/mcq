@@ -26,7 +26,7 @@ type TabType =
   | "textbooks"
   | "prerequisites";
 
-export default function AdminPanelRewrite() {
+export default function AdminPanel() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isAdmin, loading } = useAuth();

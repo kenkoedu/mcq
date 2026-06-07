@@ -274,7 +274,7 @@ export default function TextbookManager() {
       {error && (
         <div className="alert alert-error shadow-lg text-lg">
           <div className="flex items-center">
-            <FaTimesCircle className="h-6 w-6 mr-2 flex-shrink-0" />
+            <FaTimesCircle className="h-6 w-6 mr-2 shrink-0" />
             <span>{error}</span>
           </div>
         </div>
@@ -435,25 +435,25 @@ export default function TextbookManager() {
                 <div className="overflow-x-auto">
                   {/* Header */}
                   <div className="flex gap-3 p-3 bg-base-200 rounded-t-lg font-semibold text-lg sticky top-0">
-                    <div className="w-16 flex-shrink-0">
+                    <div className="w-16 shrink-0">
                       {t("pages.admin.textbooks.chapters.cNum", "No.")}
                     </div>
-                    <div className="min-w-48 flex-shrink-0">
+                    <div className="min-w-48 shrink-0">
                       {t(
                         "pages.admin.textbooks.chapters.titleE",
                         "Title (Eng)",
                       )}
                     </div>
-                    <div className="min-w-48 flex-shrink-0">
+                    <div className="min-w-48 shrink-0">
                       {t(
                         "pages.admin.textbooks.chapters.titleC",
                         "Title (Chi)",
                       )}
                     </div>
-                    <div className="min-w-40 flex-grow">
+                    <div className="min-w-40 grow">
                       {t("pages.admin.textbooks.chapters.topics", "Topics")}
                     </div>
-                    <div className="w-20 flex-shrink-0">
+                    <div className="w-20 shrink-0">
                       {t("common.actions", "Actions")}
                     </div>
                   </div>
@@ -465,7 +465,7 @@ export default function TextbookManager() {
                         key={index}
                         className="flex gap-3 p-3 bg-base-100 rounded-lg items-start"
                       >
-                        <div className="w-16 flex-shrink-0">
+                        <div className="w-16 shrink-0">
                           <input
                             type="number"
                             value={chapter.cNum}
@@ -481,7 +481,7 @@ export default function TextbookManager() {
                             required
                           />
                         </div>
-                        <div className="min-w-48 flex-shrink-0">
+                        <div className="min-w-48 shrink-0">
                           <input
                             type="text"
                             value={chapter.chTitleE}
@@ -497,7 +497,7 @@ export default function TextbookManager() {
                             required
                           />
                         </div>
-                        <div className="min-w-48 flex-shrink-0">
+                        <div className="min-w-48 shrink-0">
                           <input
                             type="text"
                             value={chapter.chTitleC}
@@ -513,7 +513,7 @@ export default function TextbookManager() {
                             required
                           />
                         </div>
-                        <div className="min-w-40 flex-grow">
+                        <div className="min-w-40 grow">
                           <Select
                             isMulti
                             options={getAvailableTopicsForChapter(
@@ -542,7 +542,7 @@ export default function TextbookManager() {
                             )}
                           />
                         </div>
-                        <div className="w-20 flex-shrink-0 flex items-center justify-center">
+                        <div className="w-20 shrink-0 flex items-center justify-center">
                           <button
                             type="button"
                             className="btn btn-sm btn-ghost text-error"

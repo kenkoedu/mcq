@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import * as d3 from "d3";
 
 import { useRequireAuth } from "~/hooks/useRequireAuth";
-import QuestionSet from "~/components/QuestionSet";
+import QuestionSet from "~/components/questions/QuestionSet";
 import { getTopicsFromSupabase } from "~/utils/topicService";
 import { getQuestions } from "~/utils/fetchData";
 import type { Question, Topic } from "~/types";
@@ -735,7 +735,7 @@ export default function Roadmap() {
         <h1 className="text-3xl font-semibold serif-headline mb-2">
           {t("pages.roadmap.title", "Topic Roadmap")}
         </h1>
-        <p className="text-[var(--on-surface-variant)]">
+        <p className="text-(--on-surface-variant)">
           {t(
             "pages.roadmap.description",
             "Professional prerequisite map of topics. Click a topic node to view its questions.",
@@ -791,13 +791,13 @@ export default function Roadmap() {
             <span className="loading loading-spinner" />
           </div>
         ) : topics.length === 0 ? (
-          <p className="text-[var(--on-surface-variant)]">
+          <p className="text-(--on-surface-variant)">
             {t("common.noResultsFound")}
           </p>
         ) : (
           <div
             ref={containerRef}
-            className="overflow-hidden border border-[var(--outline-variant)] rounded-lg bg-base-100"
+            className="overflow-hidden border border-(--outline-variant) rounded-lg bg-base-100"
           >
             <svg
               ref={svgRef}
@@ -815,7 +815,7 @@ export default function Roadmap() {
               {t("pages.roadmap.selectedTopic", "Selected Topic")}:{" "}
               {toTopicLabel(selectedTopic, i18n.language)}
             </h2>
-            <p className="text-sm text-[var(--on-surface-variant)] mb-4">
+            <p className="text-sm text-(--on-surface-variant) mb-4">
               {t(
                 "pages.roadmap.showingQuestions",
                 "Showing questions tagged with this topic.",
@@ -823,7 +823,7 @@ export default function Roadmap() {
             </p>
           </>
         ) : (
-          <p className="text-sm text-[var(--on-surface-variant)] mb-4">
+          <p className="text-sm text-(--on-surface-variant) mb-4">
             {t(
               "pages.roadmap.selectPrompt",
               "Select a topic node to view its questions.",

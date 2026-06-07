@@ -2,8 +2,8 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useState, useMemo } from "react";
 // Removed Select import as it's now in sub-components
 import type { Topic, Question, Chapter, Textbook } from "~/types";
-import QuestionSet from "~/components/QuestionSet";
-import MarkdownRenderer from "~/components/MarkdownRenderer";
+import QuestionSet from "~/components/questions/QuestionSet";
+import MarkdownRenderer from "~/components/ui/MarkdownRenderer";
 // Removed MDEditor import
 import { useDisplaySettings } from "~/contexts/DisplaySettingsContext";
 import { getQuestionsFromSupabase } from "~/utils/questionService";
@@ -299,7 +299,7 @@ export default function ExerciseGenerator() {
         </div>
 
         {/* Preview Section Separator */}
-        <div className="border-b border-[var(--outline-variant)] my-6 no-print text-center text-2xl serif-headline">
+        <div className="border-b border-(--outline-variant) my-6 no-print text-center text-2xl serif-headline">
           {t("pages.exerciseGenerator.previewTitle")}
         </div>
 
@@ -314,7 +314,7 @@ export default function ExerciseGenerator() {
 
           {/* Display Instructions */}
           {instructions && (
-            <div className="mb-4 bg-[var(--surface-container-low)] rounded prose max-w-none *:my-1 p-3 border border-[var(--outline-variant)]">
+            <div className="mb-4 bg-(--surface-container-low)] rounded prose max-w-none *:my-1 p-3 border border-[var(--outline-variant)">
               <MarkdownRenderer>{instructions}</MarkdownRenderer>
             </div>
           )}

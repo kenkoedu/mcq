@@ -18,7 +18,7 @@ const YearSelector: React.FC<YearSelectorProps> = ({
   t,
 }) => {
   return (
-    <fieldset className="fieldset bg-[var(--surface-container-low)] border border-[var(--outline-variant)] rounded-box p-4 text-base-content">
+    <fieldset className="fieldset bg-(--surface-container-low)] border border-[var(--outline-variant) rounded-box p-4 text-base-content">
       <legend className="fieldset-legend text-xs tracking-wide uppercase">
         {t("pages.exerciseGenerator.form.yearsLabel", "Years")}
       </legend>

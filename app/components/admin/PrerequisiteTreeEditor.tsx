@@ -736,7 +736,7 @@ export default function PrerequisiteTreeEditor() {
         </div>
       </div>
 
-      <p className="text-sm text-[var(--on-surface-variant)]">
+      <p className="text-sm text-(--on-surface-variant)">
         {t(
           "pages.admin.prereqEditor.d3Hint",
           "D3 drag editing: drag from a parent topic and drop onto a child topic to add/remove prerequisite links.",
@@ -764,7 +764,7 @@ export default function PrerequisiteTreeEditor() {
 
       <div
         ref={containerRef}
-        className="overflow-hidden border border-[var(--outline-variant)] rounded-lg bg-base-100"
+        className="overflow-hidden border border-(--outline-variant) rounded-lg bg-base-100"
       >
         <svg
           ref={svgRef}

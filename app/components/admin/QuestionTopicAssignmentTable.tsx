@@ -375,7 +375,7 @@ export default function QuestionTopicAssignmentTable({
 
         {/* Header Row */}
         <div className="flex gap-2 p-2 bg-base-200 font-semibold text-xs sticky top-16 z-10">
-          <div className="w-10 flex-shrink-0">
+          <div className="w-10 shrink-0">
             <input
               type="checkbox"
               checked={
@@ -388,13 +388,11 @@ export default function QuestionTopicAssignmentTable({
               className="checkbox checkbox-sm"
             />
           </div>
-          <div className="w-20 flex-shrink-0">
-            {t("pages.admin.qId", "Q ID")}
-          </div>
-          <div className="w-150 flex-shrink-0">
+          <div className="w-20 shrink-0">{t("pages.admin.qId", "Q ID")}</div>
+          <div className="w-150 shrink-0">
             {t("pages.admin.image", "Image")}
           </div>
-          <div className="min-w-64 flex-grow">
+          <div className="min-w-64 grow">
             {t("pages.admin.assignTopics", "Assign Topics")}
           </div>
         </div>
@@ -406,7 +404,7 @@ export default function QuestionTopicAssignmentTable({
               key={question.id}
               className="flex gap-2 p-2 border-b hover:bg-base-200 items-center"
             >
-              <div className="w-10 flex-shrink-0">
+              <div className="w-10 shrink-0">
                 <input
                   type="checkbox"
                   checked={selectedQuestions.has(question.id)}
@@ -414,10 +412,10 @@ export default function QuestionTopicAssignmentTable({
                   className="checkbox checkbox-sm"
                 />
               </div>
-              <div className="w-20 flex-shrink-0 font-semibold text-xs">
+              <div className="w-20 shrink-0 font-semibold text-xs">
                 {question.year}-Q{question.qNum}
               </div>
-              <div className="w-150 flex-shrink-0">
+              <div className="w-150 shrink-0">
                 <div className="relative group">
                   <img
                     src={getQuestionImageUrl(question.qId)}
@@ -429,7 +427,7 @@ export default function QuestionTopicAssignmentTable({
                   />
                 </div>
               </div>
-              <div className="min-w-64 flex-grow">
+              <div className="min-w-64 grow">
                 <Select
                   isMulti
                   options={topicOptions}

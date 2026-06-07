@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router";
 import type { Question } from "~/types";
 import { useRequireAuth } from "~/hooks/useRequireAuth";
-import QuestionSet from "~/components/QuestionSet";
+import QuestionSet from "~/components/questions/QuestionSet";
 import { fetchQuestions } from "~/utils/fetchData";
 
 const firstYear = 2012;

@@ -36,7 +36,7 @@ const NavbarContent = () => {
   };
 
   return (
-    <div className="drawer border-b border-[var(--outline-variant)] bg-primary text-primary-content">
+    <div className="drawer border-b border-(--outline-variant) bg-primary text-primary-content">
       <input
         id="my-drawer"
         type="checkbox"
@@ -45,7 +45,7 @@ const NavbarContent = () => {
       />
 
       <div className="drawer-content flex flex-col">
-        <div className="navbar w-full max-w-[1280px] mx-auto px-4 md:px-12 py-3">
+        <div className="navbar w-full max-w-7xl mx-auto px-4 md:px-12 py-3">
           <div className="navbar-start">
             <div className="flex-none md:hidden">
               <label
@@ -135,7 +135,7 @@ const NavbarContent = () => {
                   </button>
                   <ul
                     tabIndex={0}
-                    className="menu menu-sm dropdown-content mt-3 z-[20] bg-base-100 text-base-content rounded-box w-56 p-2 border border-[var(--outline-variant)] shadow-sm"
+                    className="menu menu-sm dropdown-content mt-3 z-20 bg-base-100 text-base-content rounded-box w-56 p-2 border border-(--outline-variant) shadow-sm"
                   >
                     <li>
                       <label className="label cursor-pointer">
@@ -210,7 +210,7 @@ const NavbarContent = () => {
           aria-label="close sidebar"
           className="drawer-overlay"
         ></label>
-        <ul className="menu p-4 w-80 min-h-full bg-base-100 text-base-content border-r border-[var(--outline-variant)]">
+        <ul className="menu p-4 w-80 min-h-full bg-base-100 text-base-content border-r border-(--outline-variant)">
           <li>
             <Link to="/by-year" onClick={closeDrawer}>
               <FaCalendarAlt className="mr-2" />

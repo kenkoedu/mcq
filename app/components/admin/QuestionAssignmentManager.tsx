@@ -6,7 +6,7 @@ import {
 import { getSubtopicsFromSupabase } from "~/utils/subtopicService";
 import Select from "react-select";
 import type { Topic, Subtopic, Question } from "~/types";
-import QuestionCard from "./QuestionCard"; // Use QuestionCard directly
+import QuestionCard from "~/components/questions/QuestionCard"; // Use QuestionCard directly
 
 type TopicWithId = Topic & { id: string };
 type QuestionWithId = Question & { id: string }; // Using qId as string id

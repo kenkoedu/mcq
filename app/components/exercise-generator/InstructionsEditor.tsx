@@ -1,6 +1,6 @@
 import React from "react";
 import MDEditor from "@uiw/react-md-editor";
-import MarkdownRenderer from "~/components/MarkdownRenderer";
+import MarkdownRenderer from "~/components/ui/MarkdownRenderer";
 import type { TFunction } from "i18next";
 
 interface InstructionsEditorProps {
@@ -25,7 +25,7 @@ const InstructionsEditor: React.FC<InstructionsEditorProps> = ({
   t,
 }) => {
   return (
-    <fieldset className="fieldset bg-[var(--surface-container-low)] border border-[var(--outline-variant)] rounded-box p-4 text-base-content">
+    <fieldset className="fieldset bg-(--surface-container-low) border border-[var(--outline-variant) rounded-box p-4 text-base-content">
       <legend className="fieldset-legend text-xs tracking-wide uppercase">
         {t("pages.exerciseGenerator.form.instructionsLabel")}
       </legend>
@@ -43,7 +43,7 @@ const InstructionsEditor: React.FC<InstructionsEditorProps> = ({
       <div
         tabIndex={0}
         className={
-          `collapse collapse-arrow border border-[var(--outline-variant)] mt-4 ` +
+          `collapse collapse-arrow border border-(--outline-variant) mt-4 ` +
           (instructionsFieldVisible ? "w-full" : "w-1/2")
         }
       >
