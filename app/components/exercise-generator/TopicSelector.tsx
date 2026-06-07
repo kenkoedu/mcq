@@ -1,12 +1,15 @@
 import React from "react";
 import Select from "react-select";
 import type { TFunction } from "i18next";
-import type { Topic, Chapter } from "~/types";
+import type { Topic, Chapter, Textbook } from "~/types";
 
 type SelectOption = { value: number; label: string };
 
 interface TopicSelectorProps {
   topics: Topic[];
+  textbooks: Textbook[];
+  selectedTextbook: string;
+  handleTextbookChange: (tbId: string) => void;
   chapters: Chapter[];
   selectedChapterOptions: readonly SelectOption[];
   selectedTopicOptions: readonly SelectOption[];
@@ -20,6 +23,9 @@ interface TopicSelectorProps {
 
 const TopicSelector: React.FC<TopicSelectorProps> = ({
   topics,
+  textbooks,
+  selectedTextbook,
+  handleTextbookChange,
   chapters,
   selectedChapterOptions,
   selectedTopicOptions,
@@ -30,6 +36,15 @@ const TopicSelector: React.FC<TopicSelectorProps> = ({
   showTopicWarning,
   t,
 }) => {
+  const textbookOptions = React.useMemo(
+    () =>
+      textbooks.map((tb) => ({
+        value: tb.tbId,
+        label: `${tb.tbTitleE} (${tb.tbTitleC})`,
+      })),
+    [textbooks],
+  );
+
   const chapterOptions: SelectOption[] = React.useMemo(
     () =>
       chapters.map((chapter) => ({
@@ -43,16 +58,24 @@ const TopicSelector: React.FC<TopicSelectorProps> = ({
     const selectedChapterNumbers = selectedChapterOptions.map(
       (option) => option.value,
     );
+
+    // Get all topic IDs associated with the selected chapters
+    const associatedTopicIds = new Set(
+      chapters
+        .filter((chapter) => selectedChapterNumbers.includes(chapter.cNum))
+        .flatMap((chapter) => chapter.tIds || []),
+    );
+
     const chapterFilteredTopics = topics.filter(
       (topic) =>
         selectedChapterNumbers.length === 0 ||
-        selectedChapterNumbers.includes(topic.aristo),
+        associatedTopicIds.has(topic.tId),
     );
     return chapterFilteredTopics.map((topic) => ({
       value: topic.tId,
       label: `${topic.tTitleC} (${topic.tTitleE})`,
     }));
-  }, [topics, selectedChapterOptions]);
+  }, [topics, chapters, selectedChapterOptions]);
 
   const isLoading = loadingTopics || loadingChapters;
 
@@ -61,12 +84,37 @@ const TopicSelector: React.FC<TopicSelectorProps> = ({
       <legend className="fieldset-legend text-xs tracking-wide uppercase">
         {t("pages.exerciseGenerator.form.topicsLabel", "Select Topics")}
       </legend>
+
+      {/* Textbook Selector */}
+      <label
+        htmlFor="textbook"
+        className="label text-xs font-medium uppercase tracking-wide text-[var(--on-surface-variant)]"
+      >
+        {t("pages.exerciseGenerator.form.textbookLabel", "Textbook")}
+      </label>
+      <Select<{ value: string; label: string }, false>
+        id="textbook"
+        instanceId="textbook-select"
+        options={textbookOptions}
+        value={
+          textbookOptions.find((o) => o.value === selectedTextbook) || null
+        }
+        onChange={(option) => handleTextbookChange(option?.value ?? "")}
+        isLoading={loadingChapters}
+        className="mt-1 text-lg mb-4"
+        classNamePrefix="react-select"
+        placeholder={t(
+          "pages.exerciseGenerator.form.selectTextbook",
+          "Select Textbook",
+        )}
+      />
+
       {/* Chapter Selector */}
       <label
         htmlFor="chapters"
         className="label text-xs font-medium uppercase tracking-wide text-[var(--on-surface-variant)]"
       >
-        {t("pages.exerciseGenerator.form.chaptersLabel", "Chapters (Aristo)")}
+        {t("pages.exerciseGenerator.form.chaptersLabel", "Chapters")}
       </label>
       <Select<SelectOption, true>
         id="chapters"

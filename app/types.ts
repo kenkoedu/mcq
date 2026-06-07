@@ -3,9 +3,7 @@ export interface Topic {
   tTitleE: string;
   tTitleC: string;
   isJunior: boolean;
-  aristo: number;
   prereqTIds?: number[];
-  prereqVersion?: string;
 }
 
 export interface Subtopic {

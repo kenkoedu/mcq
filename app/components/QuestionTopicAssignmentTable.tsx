@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { db } from "~/firebaseConfig";
 import { getTopicsFromSupabase } from "~/utils/topicService";
 import {
   getAllQuestionsFromSupabase,
   updateQuestionTopicsByQIds,
 } from "~/utils/questionService";
-import { collection, query, where, getDocs, orderBy } from "firebase/firestore";
+import { getSubtopicsFromSupabase } from "~/utils/subtopicService";
 import Select from "react-select";
 import type { Topic, Subtopic, Question } from "~/types";
 import { FaFilter, FaSync } from "react-icons/fa";
@@ -51,8 +50,6 @@ export default function QuestionTopicAssignmentTable({
   // Manual lazy loading
   const [displayedCount, setDisplayedCount] = useState(50);
 
-  const subtopicsCollectionRef = collection(db, "subtopics");
-
   // Fetch all data
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -63,15 +60,7 @@ export default function QuestionTopicAssignmentTable({
       setTopics(topicsData);
 
       // Fetch subtopics
-      const subtopicsQuery = query(subtopicsCollectionRef, orderBy("stId"));
-      const subtopicsSnapshot = await getDocs(subtopicsQuery);
-      const subtopicsData = subtopicsSnapshot.docs.map(
-        (doc) =>
-          ({
-            id: doc.id,
-            ...doc.data(),
-          }) as Subtopic,
-      );
+      const subtopicsData = await getSubtopicsFromSupabase();
       setSubtopics(subtopicsData);
 
       // Fetch all questions from Supabase

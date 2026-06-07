@@ -11,9 +11,9 @@
   "dependencies": {
     "@react-router/node": "^7.17.0",
     "@react-router/serve": "^7.17.0",
+    "@supabase/supabase-js": "^2.107.0",
     "@uiw/react-md-editor": "^4.1.1",
     "d3": "^7.9.0",
-    "firebase": "^12.14.0",
     "isbot": "^5.1.41",
     "katex": "^0.17.0",
     "react": "^19.2.7",
@@ -25,7 +25,6 @@
     "react-router": "^7.17.0",
     "react-select": "^5.10.2",
     "react-tikzjax": "^1.1.0",
-    "@supabase/supabase-js": "^2.107.0",
     "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0"
@@ -41,7 +40,6 @@
     "@types/react-dom": "^19.2.3",
     "autoprefixer": "^10.5.0",
     "daisyui": "^5.5.23",
-    "firebase-admin": "^13.10.0",
     "json-2-csv": "^5.5.11",
     "postcss": "^8.5.15",
     "react-router-devtools": "^6.2.1",

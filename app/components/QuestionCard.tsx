@@ -50,7 +50,6 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
         <label className="toggle text-base-content mr-1 no-print mt-1">
           <input
             type="checkbox"
-            defaultChecked
             checked={isPrint}
             onChange={() => setIsPrint(!isPrint)}
           />

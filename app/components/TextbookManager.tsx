@@ -9,20 +9,13 @@ import {
   FaSave,
   FaTimesCircle,
 } from "react-icons/fa";
-import { textbooksCollection, db } from "~/firebaseConfig";
 import { getTopicsFromSupabase } from "~/utils/topicService";
 import { fetchTextbooks } from "~/utils/fetchData";
 import {
-  doc,
-  updateDoc,
-  deleteDoc,
-  addDoc,
-  serverTimestamp,
-  query,
-  where,
-  getDocs,
-  limit,
-} from "firebase/firestore";
+  upsertTextbookToSupabase,
+  deleteTextbookFromSupabase,
+  getTextbookById,
+} from "~/utils/textbookService";
 import Select from "react-select";
 import type { Textbook, Chapter, Topic } from "~/types";
 
@@ -152,45 +145,22 @@ export default function TextbookManager() {
       const dataToSave = { ...textbookToSave, chapters: chaptersToSave };
 
       if (tbId.startsWith("TEMP_")) {
-        const { tbId: tempId, ...newData } = dataToSave;
-        const checkQuery = query(
-          textbooksCollection,
-          where("tbId", "==", newData.tbId),
-          limit(1),
-        );
-        const checkSnapshot = await getDocs(checkQuery);
-        if (!checkSnapshot.empty) {
-          throw new Error(`Textbook with ID ${newData.tbId} already exists.`);
+        const checkSnapshot = await getTextbookById(dataToSave.tbId);
+        if (checkSnapshot) {
+          throw new Error(
+            `Textbook with ID ${dataToSave.tbId} already exists.`,
+          );
         }
 
-        const docRef = await addDoc(textbooksCollection, {
-          ...newData,
-          createdAt: serverTimestamp(),
-        });
+        await upsertTextbookToSupabase(dataToSave);
         setTextbooks((prev) => [
           ...prev.filter((tb) => tb.tbId !== tbId),
-          { ...newData, tbId: newData.tbId },
+          { ...dataToSave },
         ]);
-        console.log("New textbook added with custom ID: ", newData.tbId);
+        console.log("New textbook added with custom ID: ", dataToSave.tbId);
       } else {
-        const q = query(
-          textbooksCollection,
-          where("tbId", "==", tbId),
-          limit(1),
-        );
-        const querySnapshot = await getDocs(q);
-
-        if (querySnapshot.empty) {
-          throw new Error(`Textbook with ID ${tbId} not found in database.`);
-        }
-
-        const firestoreDocId = querySnapshot.docs[0].id;
-        const textbookRef = doc(textbooksCollection, firestoreDocId);
-        const { tbId: customId, ...updateData } = dataToSave;
-        await updateDoc(textbookRef, updateData);
-        console.log(
-          `Textbook ${tbId} (Doc ID: ${firestoreDocId}) updated successfully.`,
-        );
+        await upsertTextbookToSupabase(dataToSave);
+        console.log(`Textbook ${tbId} updated successfully.`);
       }
     } catch (err: any) {
       console.error(`Error saving textbook ${tbId}:`, err);
@@ -221,25 +191,10 @@ export default function TextbookManager() {
     setError(null);
 
     try {
-      const q = query(textbooksCollection, where("tbId", "==", tbId), limit(1));
-      const querySnapshot = await getDocs(q);
-
-      if (querySnapshot.empty) {
-        console.warn(
-          `Textbook with ID ${tbId} not found in database for deletion. Removing locally.`,
-        );
-        setTextbooks((prev) => prev.filter((tb) => tb.tbId !== tbId));
-        return;
-      }
-
-      const firestoreDocId = querySnapshot.docs[0].id;
-      const textbookRef = doc(textbooksCollection, firestoreDocId);
-      await deleteDoc(textbookRef);
+      await deleteTextbookFromSupabase(tbId);
 
       setTextbooks((prev) => prev.filter((tb) => tb.tbId !== tbId));
-      console.log(
-        `Textbook ${tbId} (Doc ID: ${firestoreDocId}) deleted successfully.`,
-      );
+      console.log(`Textbook ${tbId} deleted successfully.`);
     } catch (err) {
       console.error(`Error deleting textbook ${tbId}:`, err);
       setError(

@@ -1,14 +1,9 @@
-import {
-  getDocs,
-  query,
-  where,
-  collection,
-  orderBy,
-  limit,
-} from "firebase/firestore";
-import { db, textbooksCollection } from "~/firebaseConfig";
 import { getTopicsFromSupabase } from "~/utils/topicService";
 import { getQuestionsFromSupabase } from "~/utils/questionService";
+import {
+  getTextbooksFromSupabase,
+  getTextbookById,
+} from "~/utils/textbookService";
 import type { Question, Topic, Textbook, Chapter } from "~/types"; // Add Chapter type
 import type { TFunction } from "i18next";
 
@@ -76,20 +71,13 @@ export const fetchTextbooks = async ({
   setLoading(true);
   setError(null);
   try {
-    // Fetch all textbooks, maybe order by publisher or title later if needed
-    const textbooksQuery = query(textbooksCollection);
-    const querySnapshot = await getDocs(textbooksQuery);
-    const fetchedTextbooks = querySnapshot.docs.map(
-      (doc) =>
-        ({
-          ...doc.data(),
-          // Ensure chapters are sorted if not already done in Firestore
-          chapters:
-            doc.data().chapters?.sort((a: any, b: any) => a.cNum - b.cNum) ||
-            [],
-        }) as Textbook,
-    );
-    setTextbooks(fetchedTextbooks);
+    const fetchedTextbooks = await getTextbooksFromSupabase();
+    // Ensure chapters are sorted
+    const sortedTextbooks = fetchedTextbooks.map((tb) => ({
+      ...tb,
+      chapters: tb.chapters?.sort((a: any, b: any) => a.cNum - b.cNum) || [],
+    }));
+    setTextbooks(sortedTextbooks);
   } catch (err) {
     console.error("Error fetching textbooks:", err);
     setError(
@@ -121,20 +109,11 @@ export const fetchChaptersByTextbook = async ({
   setLoading(true);
   setError(null);
   try {
-    // Query for the specific textbook document using its tbId
-    const q = query(
-      textbooksCollection,
-      where("tbId", "==", textbookId),
-      limit(1),
-    );
-    const querySnapshot = await getDocs(q);
+    const textbookData = await getTextbookById(textbookId);
 
-    if (querySnapshot.empty) {
+    if (!textbookData) {
       throw new Error(`Textbook with ID ${textbookId} not found.`);
     }
-
-    const textbookDoc = querySnapshot.docs[0];
-    const textbookData = textbookDoc.data() as Textbook;
 
     const fetchedChapters =
       textbookData.chapters?.sort((a, b) => a.cNum - b.cNum) || [];

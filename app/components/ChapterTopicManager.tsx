@@ -1,15 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { db } from "~/firebaseConfig";
 import { getTopicsFromSupabase } from "~/utils/topicService";
 import {
-  collection,
-  query,
-  where,
-  getDocs,
-  doc,
-  updateDoc,
-  orderBy,
-} from "firebase/firestore";
+  getTextbooksFromSupabase,
+  upsertTextbookToSupabase,
+} from "~/utils/textbookService";
 import Select from "react-select";
 import type { Topic, Textbook, Chapter } from "~/types";
 import { FaSpinner, FaSave, FaExclamationTriangle } from "react-icons/fa";
@@ -39,8 +33,6 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
     [key: string]: number[]; // key: `${tbId}##${cNum}`
   }>({});
 
-  const textbooksCollectionRef = collection(db, "textbooks");
-
   // Fetch initial data
   useEffect(() => {
     const fetchAllData = async () => {
@@ -52,14 +44,7 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
         setTopics(topicsData);
 
         // Fetch textbooks
-        const textbooksQuery = query(textbooksCollectionRef, orderBy("tbId"));
-        const textbooksSnapshot = await getDocs(textbooksQuery);
-        const textbooksData = textbooksSnapshot.docs.map(
-          (doc) =>
-            ({
-              ...doc.data(),
-            }) as Textbook,
-        );
+        const textbooksData = await getTextbooksFromSupabase();
         setTextbooks(textbooksData);
       } catch (err) {
         console.error("Error fetching data:", err);
@@ -102,28 +87,12 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
 
         // Find the textbook in local state
         const textbook = textbooks.find((tb) => tb.tbId === textbookId);
-        console.log(textbookId);
         if (!textbook) {
           console.warn(`Textbook ${textbookId} not found`);
           continue;
         }
 
-        // Get the textbook document from Firestore
-        const textbookQueryResult = query(
-          textbooksCollectionRef,
-          where("tbId", "==", textbookId),
-        );
-        const textbookSnapshot = await getDocs(textbookQueryResult);
-
-        if (textbookSnapshot.empty) {
-          console.warn(`Textbook ${textbookId} not found in Firestore`);
-          continue;
-        }
-
-        const textbookDocId = textbookSnapshot.docs[0].id;
-        const textbookRef = doc(db, "textbooks", textbookDocId);
-
-        // Update the chapter's tIds in the textbook document
+        // Update the chapter's tIds in the textbook object
         if (textbook.chapters) {
           const updatedChapters = textbook.chapters.map((ch) => {
             if (ch.cNum === chapterNum) {
@@ -132,19 +101,13 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
             return ch;
           });
 
-          await updateDoc(textbookRef, { chapters: updatedChapters });
+          const updatedTextbook = { ...textbook, chapters: updatedChapters };
+          await upsertTextbookToSupabase(updatedTextbook);
         }
       }
 
       // Refresh textbooks data after save
-      const textbooksQuery = query(textbooksCollectionRef, orderBy("tbId"));
-      const textbooksSnapshot = await getDocs(textbooksQuery);
-      const textbooksData = textbooksSnapshot.docs.map(
-        (doc) =>
-          ({
-            ...doc.data(),
-          }) as Textbook,
-      );
+      const textbooksData = await getTextbooksFromSupabase();
       setTextbooks(textbooksData);
 
       setEditedMappings({});

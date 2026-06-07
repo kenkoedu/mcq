@@ -31,8 +31,7 @@ export default function TopicManager({ t, onSelectTopic }: TopicManagerProps) {
       if (
         initial?.tTitleC !== edited?.tTitleC ||
         initial?.tTitleE !== edited?.tTitleE ||
-        initial?.isJunior !== edited?.isJunior ||
-        (initial?.aristo ?? 0) !== (edited?.aristo ?? 0)
+        initial?.isJunior !== edited?.isJunior
       ) {
         return true;
       }
@@ -47,9 +46,7 @@ export default function TopicManager({ t, onSelectTopic }: TopicManagerProps) {
       setIsDirty(false);
       try {
         const topicsData = await getTopicsFromSupabase();
-        topicsData
-          .sort((a, b) => a.tId - b.tId)
-          .sort((a, b) => a.aristo - b.aristo);
+        topicsData.sort((a, b) => a.tId - b.tId);
         setTopics(topicsData);
         setEditedTopics(JSON.parse(JSON.stringify(topicsData)));
         initialTopicsRef.current = JSON.parse(JSON.stringify(topicsData));
@@ -121,18 +118,6 @@ export default function TopicManager({ t, onSelectTopic }: TopicManagerProps) {
     });
   };
 
-  const handleAristoChange = (tId: number | string, value: string) => {
-    setEditedTopics((currentTopics) => {
-      const parsed = Number(value);
-      const nextAristo = Number.isFinite(parsed) ? parsed : 0;
-      const updatedTopics = currentTopics.map((topic) =>
-        topic.tId === tId ? { ...topic, aristo: nextAristo } : topic,
-      );
-      setIsDirty(checkDirty(updatedTopics));
-      return updatedTopics;
-    });
-  };
-
   const handleUndo = (tId: number | string) => {
     const originalTopicIndex = initialTopicsRef.current.findIndex(
       (topic) => topic.tId === tId,
@@ -160,8 +145,7 @@ export default function TopicManager({ t, onSelectTopic }: TopicManagerProps) {
       if (
         originalTopic.tTitleC !== editedTopic.tTitleC ||
         originalTopic.tTitleE !== editedTopic.tTitleE ||
-        originalTopic.isJunior !== editedTopic.isJunior ||
-        (originalTopic.aristo ?? 0) !== (editedTopic.aristo ?? 0)
+        originalTopic.isJunior !== editedTopic.isJunior
       ) {
         changesMade++;
       }
@@ -285,7 +269,6 @@ export default function TopicManager({ t, onSelectTopic }: TopicManagerProps) {
                 <th>{t("pages.admin.table.titleC", "Title (Chinese)")}</th>
                 <th>{t("pages.admin.table.titleE", "Title (English)")}</th>
                 <th>{t("pages.admin.table.isJunior", "Junior?")}</th>
-                <th>{t("pages.admin.table.aristo", "Aristo")}</th>
                 <th>{t("pages.admin.table.actions", "Actions")}</th>
               </tr>
             </thead>
@@ -346,20 +329,6 @@ export default function TopicManager({ t, onSelectTopic }: TopicManagerProps) {
                             e.target.checked,
                           )
                         }
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        className="input input-bordered w-24 text-base"
-                        value={topic.aristo ?? ""}
-                        onChange={(e) =>
-                          handleAristoChange(topic.tId, e.target.value)
-                        }
-                        placeholder={t(
-                          "pages.admin.table.aristoPlaceholder",
-                          "Number",
-                        )}
                       />
                     </td>
                     <td className="space-x-1">

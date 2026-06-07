@@ -1,20 +1,11 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { db } from "~/firebaseConfig";
-import {
-  collection,
-  query,
-  where,
-  getDocs,
-  orderBy,
-  writeBatch,
-  doc,
-} from "firebase/firestore";
-import Select from "react-select"; // Assuming react-select is installed (#codebase shows it in package.json)
-import type { Topic, Subtopic, Question } from "~/types";
 import {
   getQuestionsFromSupabase,
   updateQuestionSubtopicsByQIds,
 } from "~/utils/questionService";
+import { getSubtopicsFromSupabase } from "~/utils/subtopicService";
+import Select from "react-select";
+import type { Topic, Subtopic, Question } from "~/types";
 import QuestionCard from "./QuestionCard"; // Use QuestionCard directly
 
 type TopicWithId = Topic & { id: string };
@@ -39,30 +30,19 @@ export default function QuestionAssignmentManager({
     [qId: string]: number[];
   }>({}); // Store changes: { questionFirestoreId: [stId1, stId2] }
 
-  // Define collection refs outside callbacks if they don't depend on props/state
-  const subtopicsCollectionRef = collection(db, "subtopics");
-
   // Memoize fetch functions, depending only on necessary stable values or primitives
   const fetchSubtopics = useCallback(
     async (topicId: number) => {
       // Fetch subtopics for the dropdown
       try {
-        const q = query(
-          subtopicsCollectionRef,
-          where("tId", "==", topicId),
-          orderBy("stSeq"),
-        );
-        const querySnapshot = await getDocs(q);
-        const fetchedSubtopics = querySnapshot.docs.map(
-          (doc) => ({ id: doc.id, ...doc.data() }) as Subtopic,
-        );
+        const fetchedSubtopics = await getSubtopicsFromSupabase(topicId);
         setSubtopics(fetchedSubtopics);
       } catch (err) {
         console.error("Error fetching subtopics for assignment: ", err);
         // Handle error display if needed
       }
     },
-    [subtopicsCollectionRef],
+    [], // Removed db dependency
   ); // Depends only on stable collection ref
 
   const fetchQuestions = useCallback(

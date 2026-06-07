@@ -3,17 +3,14 @@ import type { Topic } from "~/types";
 
 export type TopicWithId = Topic & { id: string };
 
-const TOPIC_COLUMNS =
-  "t_id,t_title_e,t_title_c,is_junior,aristo,prereq_t_ids,prereq_version";
+const TOPIC_COLUMNS = "t_id,t_title_e,t_title_c,is_junior,prereq_t_ids";
 
 type TopicRow = {
   t_id: number;
   t_title_e: string | null;
   t_title_c: string | null;
   is_junior: boolean | null;
-  aristo: number | null;
   prereq_t_ids: number[] | null;
-  prereq_version: string | null;
 };
 
 function normalizeNumberArray(values: number[] | null | undefined): number[] {
@@ -30,9 +27,7 @@ function rowToTopic(row: TopicRow): TopicWithId {
     tTitleE: row.t_title_e ?? "",
     tTitleC: row.t_title_c ?? "",
     isJunior: Boolean(row.is_junior ?? false),
-    aristo: Number(row.aristo ?? 0),
     prereqTIds: normalizeNumberArray(row.prereq_t_ids),
-    prereqVersion: row.prereq_version ?? undefined,
   };
 }
 
@@ -42,9 +37,7 @@ function topicToUpsertRow(topic: Topic): Partial<TopicRow> & { t_id: number } {
     t_title_e: topic.tTitleE,
     t_title_c: topic.tTitleC,
     is_junior: topic.isJunior,
-    aristo: topic.aristo ?? 0,
     prereq_t_ids: normalizeNumberArray(topic.prereqTIds),
-    prereq_version: topic.prereqVersion ?? null,
   };
 }
 
@@ -77,9 +70,7 @@ export async function addTopicToSupabase(newTId: number): Promise<TopicWithId> {
     t_title_e: "",
     t_title_c: "",
     is_junior: false,
-    aristo: 0,
     prereq_t_ids: [],
-    prereq_version: null,
   };
 
   const { data, error } = await supabase

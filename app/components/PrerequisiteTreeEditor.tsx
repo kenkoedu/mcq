@@ -13,7 +13,6 @@ type TopicDoc = {
   tTitleE: string;
   tTitleC: string;
   isJunior: boolean;
-  aristo?: number;
   prereqTIds: number[];
 };
 
@@ -106,8 +105,6 @@ export default function PrerequisiteTreeEditor() {
               tTitleE: topic.tTitleE,
               tTitleC: topic.tTitleC,
               isJunior: topic.isJunior,
-              aristo:
-                typeof topic.aristo === "number" ? topic.aristo : undefined,
               prereqTIds: uniqSorted(
                 Array.isArray(topic.prereqTIds)
                   ? topic.prereqTIds
@@ -118,13 +115,7 @@ export default function PrerequisiteTreeEditor() {
             }) as TopicDoc,
         );
 
-        fetched.sort((a, b) => {
-          const ao =
-            typeof a.aristo === "number" ? a.aristo : Number.MAX_SAFE_INTEGER;
-          const bo =
-            typeof b.aristo === "number" ? b.aristo : Number.MAX_SAFE_INTEGER;
-          return ao - bo || a.tId - b.tId;
-        });
+        fetched.sort((a, b) => a.tId - b.tId);
 
         const base = new Map<number, number[]>();
         for (const topic of fetched) base.set(topic.tId, [...topic.prereqTIds]);
@@ -228,13 +219,7 @@ export default function PrerequisiteTreeEditor() {
     }
 
     for (const [lv, col] of columns) {
-      col.sort((a, b) => {
-        const ao =
-          typeof a.aristo === "number" ? a.aristo : Number.MAX_SAFE_INTEGER;
-        const bo =
-          typeof b.aristo === "number" ? b.aristo : Number.MAX_SAFE_INTEGER;
-        return ao - bo || a.tId - b.tId;
-      });
+      col.sort((a, b) => a.tId - b.tId);
       columns.set(lv, col);
     }
 

@@ -1,13 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useState, useMemo } from "react";
 // Removed Select import as it's now in sub-components
-import type { Topic, Question, Chapter } from "~/types";
+import type { Topic, Question, Chapter, Textbook } from "~/types";
 import QuestionSet from "~/components/QuestionSet";
 import MarkdownRenderer from "~/components/MarkdownRenderer";
 // Removed MDEditor import
 import { useDisplaySettings } from "~/contexts/DisplaySettingsContext";
 import { getQuestionsFromSupabase } from "~/utils/questionService";
-import { fetchTopics, fetchChaptersByTextbook } from "~/utils/fetchData";
+import { fetchTopics } from "~/utils/fetchData";
+import { getTextbooksFromSupabase } from "~/utils/textbookService";
 import { FaEye } from "react-icons/fa"; // Removed unused icons
 
 // Import new components
@@ -62,6 +63,8 @@ export default function ExerciseGenerator() {
   const [loadingChapters, setLoadingChapters] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [topics, setTopics] = useState<Topic[]>([]);
+  const [textbooks, setTextbooks] = useState<Textbook[]>([]);
+  const [selectedTextbook, setSelectedTextbook] = useState<string>("");
   const [chapters, setChapters] = useState<Chapter[]>([]);
   // Removed topicOptions definition, handled in TopicSelector
 
@@ -108,16 +111,40 @@ export default function ExerciseGenerator() {
       setTopics,
       t,
     });
-    fetchChaptersByTextbook({
-      setLoading: setLoadingChapters,
-      setError,
-      setChapters,
-      textbookId: "ARISTO_INSIGHT",
-      t,
-    });
+
+    const loadTextbooks = async () => {
+      setLoadingChapters(true);
+      try {
+        const data = await getTextbooksFromSupabase();
+        setTextbooks(data);
+        if (data.length > 0) {
+          setSelectedTextbook(data[0].tbId);
+          setChapters(data[0].chapters || []);
+        } else {
+          setChapters([]);
+        }
+      } catch (err) {
+        console.error("Error fetching textbooks:", err);
+        setError(t("error.fetchTextbooks", "Failed to fetch textbooks."));
+      } finally {
+        setLoadingChapters(false);
+      }
+    };
+
+    loadTextbooks();
   }, [t]);
 
   // Removed Memoized chapterOptions and filteredTopicOptions, handled in TopicSelector
+
+  const handleTextbookChange = (tbId: string) => {
+    setSelectedTextbook(tbId);
+    const selected = textbooks.find((t) => t.tbId === tbId);
+    setChapters(selected?.chapters || []);
+    setSelectedChapterOptions([]);
+    setSelectedTopicOptions([]);
+    setShowQuestions(false);
+    setShowTopicWarning(false);
+  };
 
   const handleTopicChange = (options: readonly SelectOption[]) => {
     setSelectedTopicOptions(options || []);
@@ -205,6 +232,9 @@ export default function ExerciseGenerator() {
             <div className="col-span-1 md:col-span-3">
               <TopicSelector
                 topics={topics}
+                textbooks={textbooks}
+                selectedTextbook={selectedTextbook}
+                handleTextbookChange={handleTextbookChange}
                 chapters={chapters}
                 selectedChapterOptions={selectedChapterOptions}
                 selectedTopicOptions={selectedTopicOptions}

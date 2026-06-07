@@ -153,13 +153,7 @@ export default function Roadmap() {
           prereqTIds: topic.prereqTIds ?? [],
         })) as TopicWithPrereq[];
 
-        fetched.sort((a, b) => {
-          const aOrder =
-            typeof a.aristo === "number" ? a.aristo : Number.MAX_SAFE_INTEGER;
-          const bOrder =
-            typeof b.aristo === "number" ? b.aristo : Number.MAX_SAFE_INTEGER;
-          return aOrder - bOrder || a.tId - b.tId;
-        });
+        fetched.sort((a, b) => a.tId - b.tId);
 
         setTopics(fetched);
       } catch (err) {
@@ -315,13 +309,7 @@ export default function Roadmap() {
     }
 
     for (const [k, list] of buckets) {
-      list.sort((a, b) => {
-        const aOrder =
-          typeof a.aristo === "number" ? a.aristo : Number.MAX_SAFE_INTEGER;
-        const bOrder =
-          typeof b.aristo === "number" ? b.aristo : Number.MAX_SAFE_INTEGER;
-        return aOrder - bOrder || a.tId - b.tId;
-      });
+      list.sort((a, b) => a.tId - b.tId);
       buckets.set(k, list);
     }
 
@@ -506,17 +494,7 @@ export default function Roadmap() {
 
       sortedLevels.forEach((lvl, idx) => {
         const levelNodes = buckets.get(lvl) ?? [];
-        levelNodes.sort((a, b) => {
-          const aOrder =
-            typeof a.topic.aristo === "number"
-              ? a.topic.aristo
-              : Number.MAX_SAFE_INTEGER;
-          const bOrder =
-            typeof b.topic.aristo === "number"
-              ? b.topic.aristo
-              : Number.MAX_SAFE_INTEGER;
-          return aOrder - bOrder || a.topic.tId - b.topic.tId;
-        });
+        levelNodes.sort((a, b) => a.topic.tId - b.topic.tId);
 
         const totalWidth =
           levelNodes.length * NODE_WIDTH +
