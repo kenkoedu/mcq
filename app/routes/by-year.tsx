@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
 import type { Question } from "~/types";
-import { useAuth } from "~/contexts/AuthContext";
+import { useRequireAuth } from "~/hooks/useRequireAuth";
 import QuestionSet from "~/components/QuestionSet";
 import { fetchQuestions } from "~/utils/fetchData";
 
@@ -21,18 +20,11 @@ export function meta() {
 
 export default function ByYear() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, authLoading } = useRequireAuth();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedYear, setSelectedYear] = useState<number>(2012);
-
-  useEffect(() => {
-    if (!authLoading && !user) {
-      navigate("/login");
-    }
-  }, [user, authLoading, navigate]);
 
   const currentYear = new Date().getFullYear();
   const years = Array.from(
@@ -88,7 +80,7 @@ export default function ByYear() {
       <div className="academic-grid">
         <aside className="academic-sidebar no-print">
           <div className="academic-panel">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[var(--on-surface-variant)] mb-2">
+            <div className="text-xs font-semibold uppercase tracking-wider text-(--on-surface-variant) mb-2">
               {t("pages.byYear.selectLabel")}
             </div>
             <select
@@ -117,7 +109,7 @@ export default function ByYear() {
                 onQuestionUpdate={handleQuestionUpdate}
               />
             ) : (
-              <p className="no-print text-[var(--on-surface-variant)]">
+              <p className="no-print text-(--on-surface-variant)">
                 {selectedYear
                   ? t("pages.byYear.noQuestionsForYear")
                   : t("pages.byYear.selectYearPrompt")}

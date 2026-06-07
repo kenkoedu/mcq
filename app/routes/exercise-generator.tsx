@@ -6,8 +6,7 @@ import QuestionSet from "~/components/QuestionSet";
 import MarkdownRenderer from "~/components/MarkdownRenderer";
 // Removed MDEditor import
 import { useDisplaySettings } from "~/contexts/DisplaySettingsContext";
-import { getDocs, query, where, QuerySnapshot } from "firebase/firestore";
-import { questionsCollection } from "~/firebaseConfig";
+import { getQuestionsFromSupabase } from "~/utils/questionService";
 import { fetchTopics, fetchChaptersByTextbook } from "~/utils/fetchData";
 import { FaEye } from "react-icons/fa"; // Removed unused icons
 
@@ -40,16 +39,10 @@ const getQuestions = async (condition: {
   years?: number[];
   tId?: number;
 }): Promise<Question[]> => {
-  // Ensure years array is not empty, Firestore 'in' queries require a non-empty array
-  const validYears =
-    condition.years && condition.years.length > 0 ? condition.years : [0]; // Use a dummy value if empty
-  const q = query(
-    questionsCollection,
-    where("year", "in", validYears),
-    where("tId", "array-contains", condition.tId),
-  );
-  const questionsSnapshot: QuerySnapshot<Question> = await getDocs(q);
-  return questionsSnapshot.docs.map((doc) => doc.data());
+  return getQuestionsFromSupabase({
+    years: condition.years,
+    tId: condition.tId,
+  });
 };
 
 export function meta() {

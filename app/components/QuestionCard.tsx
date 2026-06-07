@@ -40,7 +40,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
   ).href;
 
   return (
-    <article className="question-card relative break-inside-avoid">
+    <article className="question-card relative break-inside-avoid ps-4 pt-4 pb-2 pe-4">
       <EditQuestionModal
         question={question}
         isOpen={isEditModalOpen}
@@ -80,7 +80,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
             />
           ) : (
             <div className="question-contents">
-              <div className="text-[1.05rem] leading-relaxed">
+              <div className="leading-relaxed">
                 <MarkdownRenderer>{question.qText}</MarkdownRenderer>
               </div>
 
@@ -109,11 +109,11 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
       </div>
 
       {showMetadata && (
-        <div className="mt-4 flex flex-wrap gap-2 justify-end no-print">
+        <div className="mt-2 flex flex-wrap gap-2 justify-end">
           {isAdmin && (
             <button
               onClick={() => setIsEditModalOpen(true)}
-              className="btn btn-xs btn-outline btn-primary"
+              className="btn btn-xs btn-outline btn-primary no-print"
               title="Edit this question"
             >
               <FaEdit className="h-3 w-3 mr-1" />
@@ -121,12 +121,8 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
             </button>
           )}
           <div className="badge badge-outline">
-            <FaCalendarAlt className="h-3 w-3 mr-1" />
-            {question.year}
-          </div>
-          <div className="badge badge-outline">
             <FaHashtag className="h-3 w-3 mr-1" />
-            {question.qNum}
+            {question.year} - Q{question.qNum}
           </div>
           {showPercent && question.hkPercent !== undefined && (
             <div className="badge badge-outline">

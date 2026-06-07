@@ -1,37 +1,31 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
-import { signInWithPopup, GoogleAuthProvider, getAuth } from "firebase/auth";
-import { initializeApp } from "firebase/app";
 import { FaGoogle, FaArrowLeft } from "react-icons/fa";
+import { supabase } from "~/supabaseClient";
 
 export default function Login() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const getAuth_ = () => {
-    const firebaseConfig = {
-      apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-      authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-      projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-      appId: import.meta.env.VITE_FIREBASE_APP_ID,
-    };
-    const app = initializeApp(firebaseConfig);
-    return getAuth(app);
-  };
-
   const handleGoogleLogin = async () => {
     setError("");
     setLoading(true);
 
     try {
-      const auth = getAuth_();
-      const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
-      navigate("/");
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/`,
+        },
+      });
+      if (error) {
+        throw error;
+      }
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : "Failed to login with Google",
+      );
       setLoading(false);
     }
   };
@@ -76,8 +70,8 @@ export default function Login() {
             )}
           </button>
 
-          <p className="text-center text-sm text-[var(--on-surface-variant)] mt-4">
-            You will be automatically registered on first login
+          <p className="text-center text-sm text-(--on-surface-variant) mt-4">
+            You will be redirected to Google and then back to this app
           </p>
         </div>
       </div>

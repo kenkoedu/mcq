@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
-import { getDocs } from "firebase/firestore";
+
 import * as d3 from "d3";
 import PivotTableUIModule from "react-pivottable/PivotTableUI";
 import TableRenderers from "react-pivottable/TableRenderers";
 import "react-pivottable/pivottable.css";
 
-import { useAuth } from "~/contexts/AuthContext";
-import { questionsCollection, topicsCollection } from "~/firebaseConfig";
-import type { Question, Topic } from "~/types";
+import { useRequireAuth } from "~/hooks/useRequireAuth";
+import { getTopicsFromSupabase } from "~/utils/topicService";
+import { getAllQuestionsFromSupabase } from "~/utils/questionService";
 
 export function meta() {
   return [
@@ -138,19 +137,12 @@ function TopicAverageBarChart({ data }: { data: TopicAvgDatum[] }) {
 
 export default function Analysis() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, authLoading } = useRequireAuth();
 
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [records, setRecords] = useState<PivotQuestionRecord[]>([]);
   const [pivotConfig, setPivotConfig] = useState<any>(DEFAULT_PIVOT_CONFIG);
-
-  useEffect(() => {
-    if (!authLoading && !user) {
-      navigate("/login");
-    }
-  }, [user, authLoading, navigate]);
 
   useEffect(() => {
     if (!user) return;
@@ -160,16 +152,10 @@ export default function Analysis() {
       setError(null);
 
       try {
-        const [questionsSnapshot, topicsSnapshot] = await Promise.all([
-          getDocs(questionsCollection),
-          getDocs(topicsCollection),
+        const [questions, topics] = await Promise.all([
+          getAllQuestionsFromSupabase(),
+          getTopicsFromSupabase(),
         ]);
-
-        const questions = questionsSnapshot.docs.map(
-          (doc) => doc.data() as Question,
-        );
-
-        const topics = topicsSnapshot.docs.map((doc) => doc.data() as Topic);
         const topicTitleById = new Map<number, string>(
           topics.map((topic) => [
             topic.tId,
@@ -256,7 +242,7 @@ export default function Analysis() {
         <h1 className="text-3xl font-semibold serif-headline no-print mb-2">
           {t("pages.analysis.title", "Analysis")}
         </h1>
-        <p className="text-[var(--on-surface-variant)] no-print">
+        <p className="text-(--on-surface-variant) no-print">
           {t(
             "pages.analysis.description",
             "Default view: Average hkPercent by tId. Drag fields to rows/columns/values for deeper analysis.",
@@ -271,7 +257,7 @@ export default function Analysis() {
             "D3 Chart: Average hkPercent by Topic",
           )}
         </h2>
-        <p className="text-[var(--on-surface-variant)] mb-3">
+        <p className="text-(--on-surface-variant) mb-3">
           {t(
             "pages.analysis.chartDescription",
             "Bar chart generated with D3, summarizing average hkPercent per topic.",
@@ -283,7 +269,7 @@ export default function Analysis() {
             <span className="loading loading-spinner" />
           </div>
         ) : records.length === 0 ? (
-          <p className="text-[var(--on-surface-variant)]">
+          <p className="text-(--on-surface-variant)">
             {t("common.noResultsFound")}
           </p>
         ) : (
@@ -297,7 +283,7 @@ export default function Analysis() {
             <span className="loading loading-spinner" />
           </div>
         ) : records.length === 0 ? (
-          <p className="text-[var(--on-surface-variant)]">
+          <p className="text-(--on-surface-variant)">
             {t("common.noResultsFound")}
           </p>
         ) : (

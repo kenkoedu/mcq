@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
 import type { Question, Topic } from "~/types";
-import { useAuth } from "~/contexts/AuthContext";
+import { useRequireAuth } from "~/hooks/useRequireAuth";
 import QuestionSet from "~/components/QuestionSet";
 import { fetchQuestions, fetchTopics } from "~/utils/fetchData";
 
@@ -18,19 +17,12 @@ export function meta() {
 
 export default function ByTopic() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, authLoading } = useRequireAuth();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedTopic, setSelectedTopic] = useState<number>(101);
   const [topics, setTopics] = useState<Topic[]>([]);
-
-  useEffect(() => {
-    if (!authLoading && !user) {
-      navigate("/login");
-    }
-  }, [user, authLoading, navigate]);
 
   useEffect(() => {
     fetchTopics({
@@ -93,7 +85,7 @@ export default function ByTopic() {
       <div className="academic-grid">
         <aside className="academic-sidebar no-print">
           <div className="academic-panel">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[var(--on-surface-variant)] mb-2">
+            <div className="text-xs font-semibold uppercase tracking-wider text-(--on-surface-variant) mb-2">
               {t("pages.byTopic.selectLabel")}
             </div>
             <select
@@ -126,7 +118,7 @@ export default function ByTopic() {
                 onQuestionUpdate={handleQuestionUpdate}
               />
             ) : (
-              <p className="no-print text-[var(--on-surface-variant)]">
+              <p className="no-print text-(--on-surface-variant)">
                 {selectedTopic
                   ? t("pages.byTopic.noQuestionsForTopic")
                   : t("pages.byTopic.selectTopicPrompt")}

@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { db } from '~/firebaseConfig';
+import React, { useState, useEffect } from "react";
+import { db } from "~/firebaseConfig";
+import { getTopicsFromSupabase } from "~/utils/topicService";
 import {
   collection,
   query,
@@ -8,10 +9,10 @@ import {
   doc,
   updateDoc,
   orderBy,
-} from 'firebase/firestore';
-import Select from 'react-select';
-import type { Topic, Textbook, Chapter } from '~/types';
-import { FaSpinner, FaSave, FaExclamationTriangle } from 'react-icons/fa';
+} from "firebase/firestore";
+import Select from "react-select";
+import type { Topic, Textbook, Chapter } from "~/types";
+import { FaSpinner, FaSave, FaExclamationTriangle } from "react-icons/fa";
 
 type TopicWithId = Topic & { id: string };
 type SelectOption = { value: number; label: string };
@@ -38,8 +39,7 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
     [key: string]: number[]; // key: `${tbId}##${cNum}`
   }>({});
 
-  const topicsCollectionRef = collection(db, 'topics');
-  const textbooksCollectionRef = collection(db, 'textbooks');
+  const textbooksCollectionRef = collection(db, "textbooks");
 
   // Fetch initial data
   useEffect(() => {
@@ -47,25 +47,23 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
       setLoading(true);
       setError(null);
       try {
-        // Fetch topics
-        const topicsQuery = query(topicsCollectionRef, orderBy('tId'));
-        const topicsSnapshot = await getDocs(topicsQuery);
-        const topicsData = topicsSnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        } as TopicWithId));
+        // Fetch topics from Supabase
+        const topicsData = await getTopicsFromSupabase();
         setTopics(topicsData);
 
         // Fetch textbooks
-        const textbooksQuery = query(textbooksCollectionRef, orderBy('tbId'));
+        const textbooksQuery = query(textbooksCollectionRef, orderBy("tbId"));
         const textbooksSnapshot = await getDocs(textbooksQuery);
-        const textbooksData = textbooksSnapshot.docs.map((doc) => ({
-          ...doc.data(),
-        } as Textbook));
+        const textbooksData = textbooksSnapshot.docs.map(
+          (doc) =>
+            ({
+              ...doc.data(),
+            }) as Textbook,
+        );
         setTextbooks(textbooksData);
       } catch (err) {
-        console.error('Error fetching data:', err);
-        setError(t('pages.admin.errors.fetchData', 'Failed to fetch data'));
+        console.error("Error fetching data:", err);
+        setError(t("pages.admin.errors.fetchData", "Failed to fetch data"));
       } finally {
         setLoading(false);
       }
@@ -91,7 +89,7 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
   const handleSaveMappings = async () => {
     const mappingEntries = Object.entries(editedMappings);
     if (mappingEntries.length === 0) {
-      setError(t('pages.admin.errors.noChanges', 'No changes to save'));
+      setError(t("pages.admin.errors.noChanges", "No changes to save"));
       return;
     }
 
@@ -99,7 +97,7 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
     setError(null);
     try {
       for (const [mappingKey, topicIds] of mappingEntries) {
-        const [textbookId, chapterNumStr] = mappingKey.split('##');
+        const [textbookId, chapterNumStr] = mappingKey.split("##");
         const chapterNum = parseInt(chapterNumStr, 10);
 
         // Find the textbook in local state
@@ -113,7 +111,7 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
         // Get the textbook document from Firestore
         const textbookQueryResult = query(
           textbooksCollectionRef,
-          where('tbId', '==', textbookId),
+          where("tbId", "==", textbookId),
         );
         const textbookSnapshot = await getDocs(textbookQueryResult);
 
@@ -123,7 +121,7 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
         }
 
         const textbookDocId = textbookSnapshot.docs[0].id;
-        const textbookRef = doc(db, 'textbooks', textbookDocId);
+        const textbookRef = doc(db, "textbooks", textbookDocId);
 
         // Update the chapter's tIds in the textbook document
         if (textbook.chapters) {
@@ -139,18 +137,21 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
       }
 
       // Refresh textbooks data after save
-      const textbooksQuery = query(textbooksCollectionRef, orderBy('tbId'));
+      const textbooksQuery = query(textbooksCollectionRef, orderBy("tbId"));
       const textbooksSnapshot = await getDocs(textbooksQuery);
-      const textbooksData = textbooksSnapshot.docs.map((doc) => ({
-        ...doc.data(),
-      } as Textbook));
+      const textbooksData = textbooksSnapshot.docs.map(
+        (doc) =>
+          ({
+            ...doc.data(),
+          }) as Textbook,
+      );
       setTextbooks(textbooksData);
 
       setEditedMappings({});
       setSaving(false);
     } catch (err) {
-      console.error('Error saving chapter-topic mappings:', err);
-      setError(t('pages.admin.errors.saveFailed', 'Failed to save mappings'));
+      console.error("Error saving chapter-topic mappings:", err);
+      setError(t("pages.admin.errors.saveFailed", "Failed to save mappings"));
       setSaving(false);
     }
   };
@@ -189,7 +190,7 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
         <label className="form-control">
           <div className="label">
             <span className="label-text font-semibold">
-              {t('pages.admin.selectTextbook', 'Select Textbook')}
+              {t("pages.admin.selectTextbook", "Select Textbook")}
             </span>
           </div>
           <Select
@@ -209,92 +210,107 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
       </div>
 
       {/* Chapters and Topics Mapping */}
-      {currentTextbook && currentTextbook.chapters && currentTextbook.chapters.length > 0 && (
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold">
-            {t('pages.admin.mapChapters', 'Map Chapters to Topics')}
-          </h3>
+      {currentTextbook &&
+        currentTextbook.chapters &&
+        currentTextbook.chapters.length > 0 && (
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold">
+              {t("pages.admin.mapChapters", "Map Chapters to Topics")}
+            </h3>
 
-          {currentTextbook.chapters.map((chapter) => {
-            const mappingKey = `${currentTextbook.tbId}##${chapter.cNum}`;
-            const currentTopicIds = editedMappings[mappingKey] ?? (chapter as ChapterWithTopics).tIds ?? [];
+            {currentTextbook.chapters.map((chapter) => {
+              const mappingKey = `${currentTextbook.tbId}##${chapter.cNum}`;
+              const currentTopicIds =
+                editedMappings[mappingKey] ??
+                (chapter as ChapterWithTopics).tIds ??
+                [];
 
-            return (
-              <div key={`ch-${chapter.cNum}`} className="card bg-base-200 p-4 border-l-4 border-primary">
-                {currentTextbook.tbId}
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="font-semibold">
-                      {t('pages.admin.chapter', 'Chapter')} {chapter.cNum}
-                    </h4>
-                    <p className="text-sm text-base-content/70">
-                      {chapter.chTitleE} / {chapter.chTitleC}
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className="label">
-                      <span className="label-text text-sm">
-                        {t('pages.admin.assignedTopics', 'Assign Topics')}
-                      </span>
-                    </label>
-                    <Select
-                      isMulti
-                      options={topicOptions}
-                      value={topicOptions.filter((o) => currentTopicIds.includes(o.value))}
-                      onChange={(options) =>
-                        handleChapterTopicChange(
-                          currentTextbook.tbId,
-                          chapter.cNum,
-                          options || [],
-                        )
-                      }
-                      className="react-select-container"
-                      classNamePrefix="react-select"
-                      isSearchable
-                      placeholder={t('pages.admin.selectTopics', 'Select topics...')}
-                    />
-                  </div>
-
-                  {currentTopicIds.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {currentTopicIds.map((topicId) => {
-                        const topic = topics.find((t) => t.tId === topicId);
-                        return (
-                          <div key={topicId} className="badge badge-primary">
-                            {topic
-                              ? `${topicId} - ${topic.tTitleE}`
-                              : topicId}
-                          </div>
-                        );
-                      })}
+              return (
+                <div
+                  key={`ch-${chapter.cNum}`}
+                  className="card bg-base-200 p-4 border-l-4 border-primary"
+                >
+                  {currentTextbook.tbId}
+                  <div className="space-y-4">
+                    <div>
+                      <h4 className="font-semibold">
+                        {t("pages.admin.chapter", "Chapter")} {chapter.cNum}
+                      </h4>
+                      <p className="text-sm text-base-content/70">
+                        {chapter.chTitleE} / {chapter.chTitleC}
+                      </p>
                     </div>
-                  )}
+
+                    <div>
+                      <label className="label">
+                        <span className="label-text text-sm">
+                          {t("pages.admin.assignedTopics", "Assign Topics")}
+                        </span>
+                      </label>
+                      <Select
+                        isMulti
+                        options={topicOptions}
+                        value={topicOptions.filter((o) =>
+                          currentTopicIds.includes(o.value),
+                        )}
+                        onChange={(options) =>
+                          handleChapterTopicChange(
+                            currentTextbook.tbId,
+                            chapter.cNum,
+                            options || [],
+                          )
+                        }
+                        className="react-select-container"
+                        classNamePrefix="react-select"
+                        isSearchable
+                        placeholder={t(
+                          "pages.admin.selectTopics",
+                          "Select topics...",
+                        )}
+                      />
+                    </div>
+
+                    {currentTopicIds.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {currentTopicIds.map((topicId) => {
+                          const topic = topics.find((t) => t.tId === topicId);
+                          return (
+                            <div key={topicId} className="badge badge-primary">
+                              {topic
+                                ? `${topicId} - ${topic.tTitleE}`
+                                : topicId}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        )}
 
       {!currentTextbook && selectedTextbook && (
         <div className="alert alert-info">
-          {t('pages.admin.noChapters', 'No chapters found for this textbook')}
+          {t("pages.admin.noChapters", "No chapters found for this textbook")}
         </div>
       )}
 
-      {currentTextbook && (!currentTextbook.chapters || currentTextbook.chapters.length === 0) && (
-        <div className="alert alert-info">
-          {t('pages.admin.noChapters', 'No chapters found for this textbook')}
-        </div>
-      )}
+      {currentTextbook &&
+        (!currentTextbook.chapters ||
+          currentTextbook.chapters.length === 0) && (
+          <div className="alert alert-info">
+            {t("pages.admin.noChapters", "No chapters found for this textbook")}
+          </div>
+        )}
 
       {/* Save Button */}
       {Object.keys(editedMappings).length > 0 && (
         <div className="card bg-yellow-50 border-2 border-yellow-200 p-4">
           <div className="flex justify-between items-center">
             <p className="font-semibold">
-              {t('pages.admin.unsavedChanges', 'Unsaved Changes')}{' '}
+              {t("pages.admin.unsavedChanges", "Unsaved Changes")}{" "}
               <span className="text-sm text-base-content/60">
                 ({Object.keys(editedMappings).length} chapters)
               </span>
@@ -307,12 +323,12 @@ export default function ChapterTopicManager({ t }: ChapterTopicManagerProps) {
               {saving ? (
                 <>
                   <FaSpinner className="animate-spin" />
-                  {t('pages.admin.saving', 'Saving...')}
+                  {t("pages.admin.saving", "Saving...")}
                 </>
               ) : (
                 <>
                   <FaSave />
-                  {t('pages.admin.saveChanges', 'Save Changes')}
+                  {t("pages.admin.saveChanges", "Save Changes")}
                 </>
               )}
             </button>

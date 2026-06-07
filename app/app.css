@@ -1,7 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap");
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
-
 @plugin "daisyui/theme" {
   name: "modern-academic";
   default: true;
@@ -36,7 +35,6 @@
   --depth: 0;
   --noise: 0;
 }
-
 @plugin "daisyui" {
   themes: modern-academic --default;
 }
@@ -114,12 +112,6 @@ td {
   margin-bottom: 0.1cm;
 }
 
-.academic-page {
-  max-width: var(--container-max);
-  margin: 0 auto;
-  padding: var(--gutter) var(--margin-mobile);
-}
-
 @media screen {
   .academic-page {
     padding: var(--gutter) var(--margin-desktop);
@@ -146,10 +138,6 @@ td {
 
 .academic-sidebar .academic-panel,
 .question-card {
-  padding: 24px;
-}
-
-.question-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 0.5rem;
@@ -164,23 +152,8 @@ td {
 }
 
 .mcq-option {
-  /*display: flex;*/
-  /*align-items: flex-start;*/
-  /*gap: 10px;*/
-  /*min-height: 44px;*/
   padding: 0px 20px;
 }
-
-/*.mcq-option::before {
-  content: "";
-  width: 16px;
-  height: 16px;
-  margin-top: 5px;
-  border-radius: 9999px;
-  border: 1px solid var(--secondary);
-  background: white;
-  flex: 0 0 auto;
-}*/
 
 .badge {
   border-color: #c4c6cf;
@@ -203,16 +176,20 @@ td {
   .no-print {
     display: none !important;
   }
+  .academic-page {
+    padding: 0px;
+  }
+
   .question-card {
-    padding: 0px 5px 5px 5px;
-    margin: 0px 5px 5px 5px;
+    padding: 10px;
+    margin: 0px;
+    border: none;
   }
   .question-options {
-    margin: 0px 5px 5px 5px;
-    padding: 0px;
+    padding: 0px 5px 0px 5px;
+    border: none;
   }
   .katex {
     font-size: 12pt !important;
   }
-  /*font-size: 12pt !important;*/
 }

@@ -5,8 +5,6 @@ export interface Topic {
   isJunior: boolean;
   aristo: number;
   prereqTIds?: number[];
-  prereqSource?: string[];
-  prereqConfidence?: "high" | "medium" | "low";
   prereqVersion?: string;
 }
 

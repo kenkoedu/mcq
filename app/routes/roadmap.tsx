@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
-import { getDocs } from "firebase/firestore";
+
 import * as d3 from "d3";
 
-import { useAuth } from "~/contexts/AuthContext";
+import { useRequireAuth } from "~/hooks/useRequireAuth";
 import QuestionSet from "~/components/QuestionSet";
-import { topicsCollection } from "~/firebaseConfig";
+import { getTopicsFromSupabase } from "~/utils/topicService";
 import { getQuestions } from "~/utils/fetchData";
 import type { Question, Topic } from "~/types";
 
@@ -112,8 +111,7 @@ function collectDescendants(
 
 export default function Roadmap() {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, authLoading } = useRequireAuth();
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -143,12 +141,6 @@ export default function Roadmap() {
   }, []);
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      navigate("/login");
-    }
-  }, [authLoading, navigate, user]);
-
-  useEffect(() => {
     if (!user) return;
 
     const fetchTopics = async () => {
@@ -156,10 +148,10 @@ export default function Roadmap() {
       setError(null);
 
       try {
-        const snapshot = await getDocs(topicsCollection);
-        const fetched = snapshot.docs.map(
-          (doc) => doc.data() as TopicWithPrereq,
-        );
+        const fetched = (await getTopicsFromSupabase()).map((topic) => ({
+          ...topic,
+          prereqTIds: topic.prereqTIds ?? [],
+        })) as TopicWithPrereq[];
 
         fetched.sort((a, b) => {
           const aOrder =

@@ -1,16 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
 import {
-  collection,
-  doc,
-  getDocs,
-  serverTimestamp,
-  writeBatch,
-} from "firebase/firestore";
+  getTopicsFromSupabase,
+  updateTopicPrereqsInSupabase,
+} from "~/utils/topicService";
 import { FaProjectDiagram, FaSave, FaUndo } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
-
-import { db } from "~/firebaseConfig";
 
 type TopicDoc = {
   id: string;
@@ -103,28 +98,25 @@ export default function PrerequisiteTreeEditor() {
       setLoading(true);
       setError(null);
       try {
-        const snap = await getDocs(collection(db, "topics"));
-        const fetched = snap.docs.map((d) => {
-          const data = d.data() as Record<string, unknown>;
-          return {
-            id: d.id,
-            tId: Number(data.tId ?? 0),
-            tTitleE: String(data.tTitleE ?? ""),
-            tTitleC: String(data.tTitleC ?? ""),
-            isJunior: Boolean(data.isJunior ?? false),
-            aristo:
-              typeof data.aristo === "number"
-                ? (data.aristo as number)
-                : undefined,
-            prereqTIds: uniqSorted(
-              Array.isArray(data.prereqTIds)
-                ? (data.prereqTIds as unknown[])
-                    .map((v) => Number(v))
-                    .filter((v) => Number.isFinite(v))
-                : [],
-            ),
-          } as TopicDoc;
-        });
+        const fetched = (await getTopicsFromSupabase()).map(
+          (topic) =>
+            ({
+              id: topic.id,
+              tId: topic.tId,
+              tTitleE: topic.tTitleE,
+              tTitleC: topic.tTitleC,
+              isJunior: topic.isJunior,
+              aristo:
+                typeof topic.aristo === "number" ? topic.aristo : undefined,
+              prereqTIds: uniqSorted(
+                Array.isArray(topic.prereqTIds)
+                  ? topic.prereqTIds
+                      .map((v) => Number(v))
+                      .filter((v) => Number.isFinite(v))
+                  : [],
+              ),
+            }) as TopicDoc,
+        );
 
         fetched.sort((a, b) => {
           const ao =
@@ -408,15 +400,12 @@ export default function PrerequisiteTreeEditor() {
         return;
       }
 
-      const batch = writeBatch(db);
-      for (const topic of changed) {
-        batch.update(doc(db, "topics", topic.id), {
+      await updateTopicPrereqsInSupabase(
+        changed.map((topic) => ({
+          tId: topic.tId,
           prereqTIds: uniqSorted(topic.prereqTIds),
-          prereqUpdatedAt: serverTimestamp(),
-        });
-      }
-
-      await batch.commit();
+        })),
+      );
 
       const next = new Map<number, number[]>();
       topics.forEach((topic) => next.set(topic.tId, [...topic.prereqTIds]));

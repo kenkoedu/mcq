@@ -1,19 +1,15 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
-import { db } from '~/firebaseConfig';
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { db } from "~/firebaseConfig";
+import { getTopicsFromSupabase } from "~/utils/topicService";
 import {
-  collection,
-  query,
-  where,
-  getDocs,
-  doc,
-  updateDoc,
-  writeBatch,
-  orderBy,
-} from 'firebase/firestore';
-import Select from 'react-select';
-import type { Topic, Subtopic, Question } from '~/types';
-import { FaFilter, FaSync } from 'react-icons/fa';
+  getAllQuestionsFromSupabase,
+  updateQuestionTopicsByQIds,
+} from "~/utils/questionService";
+import { collection, query, where, getDocs, orderBy } from "firebase/firestore";
+import Select from "react-select";
+import type { Topic, Subtopic, Question } from "~/types";
+import { FaFilter, FaSync } from "react-icons/fa";
 
 type TopicWithId = Topic & { id: string };
 type QuestionWithId = Question & { id: string };
@@ -23,13 +19,13 @@ interface QuestionTopicAssignmentTableProps {
   t: (key: string, fallback?: string) => string;
 }
 
-type ViewMode = 'by-topic' | 'by-year' | 'full-table';
+type ViewMode = "by-topic" | "by-year" | "full-table";
 
 export default function QuestionTopicAssignmentTable({
   t,
 }: QuestionTopicAssignmentTableProps) {
   const { i18n } = useTranslation(); // Get i18n for language detection
-  const [viewMode, setViewMode] = useState<ViewMode>('by-topic');
+  const [viewMode, setViewMode] = useState<ViewMode>("by-topic");
   const [questions, setQuestions] = useState<QuestionWithId[]>([]);
   const [topics, setTopics] = useState<TopicWithId[]>([]);
   const [subtopics, setSubtopics] = useState<Subtopic[]>([]);
@@ -47,50 +43,46 @@ export default function QuestionTopicAssignmentTable({
   }>({});
 
   // Bulk selection
-  const [selectedQuestions, setSelectedQuestions] = useState<Set<string>>(new Set());
+  const [selectedQuestions, setSelectedQuestions] = useState<Set<string>>(
+    new Set(),
+  );
   const [bulkTopicIds, setBulkTopicIds] = useState<number[]>([]);
 
   // Manual lazy loading
   const [displayedCount, setDisplayedCount] = useState(50);
 
-  const questionsCollectionRef = collection(db, 'questions');
-  const topicsCollectionRef = collection(db, 'topics');
-  const subtopicsCollectionRef = collection(db, 'subtopics');
+  const subtopicsCollectionRef = collection(db, "subtopics");
 
   // Fetch all data
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      // Fetch topics
-      const topicsQuery = query(topicsCollectionRef, orderBy('tId'));
-      const topicsSnapshot = await getDocs(topicsQuery);
-      const topicsData = topicsSnapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      } as TopicWithId));
+      // Fetch topics from Supabase
+      const topicsData = await getTopicsFromSupabase();
       setTopics(topicsData);
 
       // Fetch subtopics
-      const subtopicsQuery = query(subtopicsCollectionRef, orderBy('stId'));
+      const subtopicsQuery = query(subtopicsCollectionRef, orderBy("stId"));
       const subtopicsSnapshot = await getDocs(subtopicsQuery);
-      const subtopicsData = subtopicsSnapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      } as Subtopic));
+      const subtopicsData = subtopicsSnapshot.docs.map(
+        (doc) =>
+          ({
+            id: doc.id,
+            ...doc.data(),
+          }) as Subtopic,
+      );
       setSubtopics(subtopicsData);
 
-      // Fetch all questions
-      const questionsQuery = query(questionsCollectionRef, orderBy('year'), orderBy('qNum'));
-      const questionsSnapshot = await getDocs(questionsQuery);
-      const questionsData = questionsSnapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      } as QuestionWithId));
+      // Fetch all questions from Supabase
+      const questionsData = (await getAllQuestionsFromSupabase()).map((q) => ({
+        ...q,
+        id: String(q.qId),
+      }));
       setQuestions(questionsData);
     } catch (err) {
-      console.error('Error fetching data:', err);
-      setError(t('pages.admin.errors.fetchData', 'Failed to fetch data'));
+      console.error("Error fetching data:", err);
+      setError(t("pages.admin.errors.fetchData", "Failed to fetch data"));
     } finally {
       setLoading(false);
     }
@@ -104,9 +96,11 @@ export default function QuestionTopicAssignmentTable({
   const getFilteredQuestions = (): QuestionWithId[] => {
     let filtered = questions;
 
-    if (viewMode === 'by-topic' && selectedTopic !== null) {
-      filtered = questions.filter((q) => q.tId && q.tId.includes(selectedTopic));
-    } else if (viewMode === 'by-year' && selectedYear !== null) {
+    if (viewMode === "by-topic" && selectedTopic !== null) {
+      filtered = questions.filter(
+        (q) => q.tId && q.tId.includes(selectedTopic),
+      );
+    } else if (viewMode === "by-year" && selectedYear !== null) {
       filtered = questions.filter((q) => q.year === selectedYear);
     }
 
@@ -119,7 +113,7 @@ export default function QuestionTopicAssignmentTable({
   const filteredQuestions = getFilteredQuestions();
 
   const handleShowMore = () => {
-    setDisplayedCount(prev => Math.min(prev + 50, filteredQuestions.length));
+    setDisplayedCount((prev) => Math.min(prev + 50, filteredQuestions.length));
   };
 
   const topicOptions: SelectOption[] = topics.map((t) => ({
@@ -136,10 +130,14 @@ export default function QuestionTopicAssignmentTable({
 
   // Helper function to generate Chinese question image URL
   const getQuestionImageUrl = (qId: number): string => {
-    return new URL(`../assets/images/questions/${qId}c.png`, import.meta.url).href;
+    return new URL(`../assets/images/questions/${qId}c.png`, import.meta.url)
+      .href;
   };
 
-  const handleAssignmentChange = (questionId: string, selectedOptions: readonly SelectOption[]) => {
+  const handleAssignmentChange = (
+    questionId: string,
+    selectedOptions: readonly SelectOption[],
+  ) => {
     const assignedTopicIds = selectedOptions.map((option) => option.value);
     setEditedAssignments((prev) => ({
       ...prev,
@@ -158,7 +156,9 @@ export default function QuestionTopicAssignmentTable({
   };
 
   const handleSelectAllVisible = () => {
-    const allSelected = filteredQuestions.every((q) => selectedQuestions.has(q.id));
+    const allSelected = filteredQuestions.every((q) =>
+      selectedQuestions.has(q.id),
+    );
 
     const newSelected = new Set(selectedQuestions);
     filteredQuestions.forEach((q) => {
@@ -173,27 +173,32 @@ export default function QuestionTopicAssignmentTable({
 
   const handleApplyBulkAssignment = async () => {
     if (selectedQuestions.size === 0) {
-      setError(t('pages.admin.errors.selectQuestions', 'Please select at least one question'));
+      setError(
+        t(
+          "pages.admin.errors.selectQuestions",
+          "Please select at least one question",
+        ),
+      );
       return;
     }
 
     setSaving(true);
     setError(null);
     try {
-      const batch = writeBatch(db);
-
-      selectedQuestions.forEach((questionId) => {
-        const questionRef = doc(questionsCollectionRef, questionId);
-        batch.update(questionRef, { tId: bulkTopicIds });
-      });
-
-      await batch.commit();
+      await updateQuestionTopicsByQIds(
+        Array.from(selectedQuestions).map((questionId) => ({
+          qId: Number(questionId),
+          tId: bulkTopicIds,
+        })),
+      );
       setSelectedQuestions(new Set());
       setBulkTopicIds([]);
       await fetchData();
     } catch (err) {
-      console.error('Error updating assignments:', err);
-      setError(t('pages.admin.errors.updateFailed', 'Failed to update assignments'));
+      console.error("Error updating assignments:", err);
+      setError(
+        t("pages.admin.errors.updateFailed", "Failed to update assignments"),
+      );
     } finally {
       setSaving(false);
     }
@@ -202,26 +207,26 @@ export default function QuestionTopicAssignmentTable({
   const handleSaveAssignments = async () => {
     const assignmentEntries = Object.entries(editedAssignments);
     if (assignmentEntries.length === 0) {
-      setError(t('pages.admin.errors.noChanges', 'No changes to save'));
+      setError(t("pages.admin.errors.noChanges", "No changes to save"));
       return;
     }
 
     setSaving(true);
     setError(null);
     try {
-      const batch = writeBatch(db);
-
-      assignmentEntries.forEach(([questionId, topicIds]) => {
-        const questionRef = doc(questionsCollectionRef, questionId);
-        batch.update(questionRef, { tId: topicIds });
-      });
-
-      await batch.commit();
+      await updateQuestionTopicsByQIds(
+        assignmentEntries.map(([questionId, topicIds]) => ({
+          qId: Number(questionId),
+          tId: topicIds,
+        })),
+      );
       setEditedAssignments({});
       await fetchData();
     } catch (err) {
-      console.error('Error saving assignments:', err);
-      setError(t('pages.admin.errors.saveFailed', 'Failed to save assignments'));
+      console.error("Error saving assignments:", err);
+      setError(
+        t("pages.admin.errors.saveFailed", "Failed to save assignments"),
+      );
     } finally {
       setSaving(false);
     }
@@ -240,32 +245,32 @@ export default function QuestionTopicAssignmentTable({
       {/* View Mode Selector - Compact */}
       <div className="flex gap-2 flex-wrap mb-2">
         <button
-          className={`btn btn-xs ${viewMode === 'by-topic' ? 'btn-primary' : 'btn-outline'}`}
+          className={`btn btn-xs ${viewMode === "by-topic" ? "btn-primary" : "btn-outline"}`}
           onClick={() => {
-            setViewMode('by-topic');
+            setViewMode("by-topic");
             setSelectedYear(null);
           }}
         >
-          {t('pages.admin.filters.byTopic', 'By Topic')}
+          {t("pages.admin.filters.byTopic", "By Topic")}
         </button>
         <button
-          className={`btn btn-xs ${viewMode === 'by-year' ? 'btn-primary' : 'btn-outline'}`}
+          className={`btn btn-xs ${viewMode === "by-year" ? "btn-primary" : "btn-outline"}`}
           onClick={() => {
-            setViewMode('by-year');
+            setViewMode("by-year");
             setSelectedTopic(null);
           }}
         >
-          {t('pages.admin.filters.byYear', 'By Year')}
+          {t("pages.admin.filters.byYear", "By Year")}
         </button>
         <button
-          className={`btn btn-xs ${viewMode === 'full-table' ? 'btn-primary' : 'btn-outline'}`}
+          className={`btn btn-xs ${viewMode === "full-table" ? "btn-primary" : "btn-outline"}`}
           onClick={() => {
-            setViewMode('full-table');
+            setViewMode("full-table");
             setSelectedTopic(null);
             setSelectedYear(null);
           }}
         >
-          {t('pages.admin.filters.allQuestions', 'All')}
+          {t("pages.admin.filters.allQuestions", "All")}
         </button>
       </div>
 
@@ -273,12 +278,16 @@ export default function QuestionTopicAssignmentTable({
       {error && <div className="alert alert-error alert-sm">{error}</div>}
 
       {/* Filter Controls - Compact */}
-      {viewMode === 'by-topic' && (
+      {viewMode === "by-topic" && (
         <div className="mb-2">
           <div className="form-control">
             <Select
               options={topicOptions}
-              value={selectedTopic !== null ? topicOptions.find((o) => o.value === selectedTopic) : null}
+              value={
+                selectedTopic !== null
+                  ? topicOptions.find((o) => o.value === selectedTopic)
+                  : null
+              }
               onChange={(option) => setSelectedTopic(option?.value ?? null)}
               isClearable
               isSearchable
@@ -289,12 +298,16 @@ export default function QuestionTopicAssignmentTable({
         </div>
       )}
 
-      {viewMode === 'by-year' && (
+      {viewMode === "by-year" && (
         <div className="mb-2">
           <div className="form-control">
             <Select
               options={yearOptions}
-              value={selectedYear !== null ? yearOptions.find((o) => o.value === selectedYear) : null}
+              value={
+                selectedYear !== null
+                  ? yearOptions.find((o) => o.value === selectedYear)
+                  : null
+              }
               onChange={(option) => setSelectedYear(option?.value ?? null)}
               isClearable
               isSearchable
@@ -319,7 +332,7 @@ export default function QuestionTopicAssignmentTable({
               className="checkbox checkbox-sm checkbox-primary"
             />
             <label className="text-sm">
-              {t('pages.admin.selectAll', 'Select All')}{' '}
+              {t("pages.admin.selectAll", "Select All")}{" "}
               <span className="text-xs text-base-content/60">
                 ({selectedQuestions.size})
               </span>
@@ -330,7 +343,9 @@ export default function QuestionTopicAssignmentTable({
             isMulti
             options={topicOptions}
             value={topicOptions.filter((o) => bulkTopicIds.includes(o.value))}
-            onChange={(options) => setBulkTopicIds(options ? options.map((o) => o.value) : [])}
+            onChange={(options) =>
+              setBulkTopicIds(options ? options.map((o) => o.value) : [])
+            }
             className="react-select-container react-select-sm"
             classNamePrefix="react-select"
             maxMenuHeight={150}
@@ -338,16 +353,20 @@ export default function QuestionTopicAssignmentTable({
 
           <button
             onClick={handleApplyBulkAssignment}
-            disabled={selectedQuestions.size === 0 || bulkTopicIds.length === 0 || saving}
+            disabled={
+              selectedQuestions.size === 0 ||
+              bulkTopicIds.length === 0 ||
+              saving
+            }
             className="btn btn-primary btn-sm w-full"
           >
             {saving ? (
               <>
                 <span className="loading loading-spinner loading-xs" />
-                {t('pages.admin.applying', 'Applying...')}
+                {t("pages.admin.applying", "Applying...")}
               </>
             ) : (
-              t('pages.admin.applyToSelected', 'Apply')
+              t("pages.admin.applyToSelected", "Apply")
             )}
           </button>
         </div>
@@ -357,7 +376,8 @@ export default function QuestionTopicAssignmentTable({
       <div className="flex-1 card bg-base-100 shadow-lg flex flex-col min-h-0">
         <div className="p-4 flex justify-between items-center border-b sticky top-0 bg-base-100 z-10">
           <h3 className="font-semibold">
-            {t('pages.admin.questions', 'Questions')} ({filteredQuestions.length})
+            {t("pages.admin.questions", "Questions")} (
+            {filteredQuestions.length})
           </h3>
           <button onClick={fetchData} className="btn btn-sm btn-ghost">
             <FaSync />
@@ -371,21 +391,32 @@ export default function QuestionTopicAssignmentTable({
               type="checkbox"
               checked={
                 selectedQuestions.size > 0 &&
-                filteredQuestions.slice(0, displayedCount).every((q) => selectedQuestions.has(q.id))
+                filteredQuestions
+                  .slice(0, displayedCount)
+                  .every((q) => selectedQuestions.has(q.id))
               }
               onChange={handleSelectAllVisible}
               className="checkbox checkbox-sm"
             />
           </div>
-          <div className="w-20 flex-shrink-0">{t('pages.admin.qId', 'Q ID')}</div>
-          <div className="w-150 flex-shrink-0">{t('pages.admin.image', 'Image')}</div>
-          <div className="min-w-64 flex-grow">{t('pages.admin.assignTopics', 'Assign Topics')}</div>
+          <div className="w-20 flex-shrink-0">
+            {t("pages.admin.qId", "Q ID")}
+          </div>
+          <div className="w-150 flex-shrink-0">
+            {t("pages.admin.image", "Image")}
+          </div>
+          <div className="min-w-64 flex-grow">
+            {t("pages.admin.assignTopics", "Assign Topics")}
+          </div>
         </div>
 
         {/* Data Rows - with flex-1 to fill available space */}
         <div className="flex-1 overflow-y-auto">
           {filteredQuestions.slice(0, displayedCount).map((question) => (
-            <div key={question.id} className="flex gap-2 p-2 border-b hover:bg-base-200 items-center">
+            <div
+              key={question.id}
+              className="flex gap-2 p-2 border-b hover:bg-base-200 items-center"
+            >
               <div className="w-10 flex-shrink-0">
                 <input
                   type="checkbox"
@@ -404,7 +435,7 @@ export default function QuestionTopicAssignmentTable({
                     alt={`Q${question.qNum}`}
                     className="w-150 object-cover rounded border cursor-pointer"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = 'none';
+                      (e.target as HTMLImageElement).style.display = "none";
                     }}
                   />
                 </div>
@@ -414,13 +445,12 @@ export default function QuestionTopicAssignmentTable({
                   isMulti
                   options={topicOptions}
                   value={topicOptions.filter((o) =>
-                    (editedAssignments[question.id] ?? question.tId).includes(o.value),
+                    (editedAssignments[question.id] ?? question.tId).includes(
+                      o.value,
+                    ),
                   )}
                   onChange={(options) =>
-                    handleAssignmentChange(
-                      question.id,
-                      options || [],
-                    )
+                    handleAssignmentChange(question.id, options || [])
                   }
                   className="react-select-container react-select-sm"
                   classNamePrefix="react-select"
@@ -436,11 +466,12 @@ export default function QuestionTopicAssignmentTable({
                 onClick={handleShowMore}
                 className="btn btn-primary btn-sm"
               >
-                {t('pages.admin.showMore', 'Show More Questions')} ({displayedCount} / {filteredQuestions.length})
+                {t("pages.admin.showMore", "Show More Questions")} (
+                {displayedCount} / {filteredQuestions.length})
               </button>
             ) : (
               <p className="text-xs text-base-content/60">
-                {t('pages.admin.allLoaded', 'All questions loaded')}
+                {t("pages.admin.allLoaded", "All questions loaded")}
               </p>
             )}
           </div>
@@ -452,7 +483,7 @@ export default function QuestionTopicAssignmentTable({
         <div className="card bg-yellow-50 border-2 border-yellow-200 p-4">
           <div className="flex justify-between items-center">
             <p className="font-semibold">
-              {t('pages.admin.unsavedChanges', 'Unsaved Changes')}{' '}
+              {t("pages.admin.unsavedChanges", "Unsaved Changes")}{" "}
               <span className="text-sm text-base-content/60">
                 ({Object.keys(editedAssignments).length} questions)
               </span>
@@ -465,10 +496,10 @@ export default function QuestionTopicAssignmentTable({
               {saving ? (
                 <>
                   <span className="loading loading-spinner loading-sm" />
-                  {t('pages.admin.saving', 'Saving...')}
+                  {t("pages.admin.saving", "Saving...")}
                 </>
               ) : (
-                t('pages.admin.saveChanges', 'Save Changes')
+                t("pages.admin.saveChanges", "Save Changes")
               )}
             </button>
           </div>

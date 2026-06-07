@@ -1,9 +1,8 @@
-import React from "react";
 import { useAuth } from "~/contexts/AuthContext";
 import { FaSignInAlt, FaSignOutAlt, FaUser } from "react-icons/fa";
 
 const LoginButton = () => {
-  const { user, loading, logout } = useAuth();
+  const { userData, loading, logout } = useAuth();
 
   const handleLogin = () => {
     window.location.href = "/login";
@@ -17,7 +16,7 @@ const LoginButton = () => {
     return <button className="btn btn-ghost btn-sm loading">Loading...</button>;
   }
 
-  if (user) {
+  if (userData) {
     return (
       <div className="dropdown dropdown-end">
         <button tabIndex={0} className="btn btn-ghost btn-circle avatar">
@@ -27,12 +26,15 @@ const LoginButton = () => {
         </button>
         <ul
           tabIndex={0}
-          className="dropdown-content z-[1] menu p-2 shadow-sm bg-base-100 rounded-box w-52 border border-[var(--outline-variant)]"
+          className="dropdown-content z-1 menu p-2 shadow-sm bg-base-100 rounded-box w-52 border border-(--outline-variant)"
         >
           <li className="menu-title">
             <span className="truncate max-w-xs">
-              {user.email || user.displayName || "User"}
+              {userData.displayName || userData.email || "User"}
             </span>
+          </li>
+          <li className="menu-title">
+            <span className="truncate max-w-xs">{userData.role}</span>
           </li>
           <li>
             <a onClick={handleLogout}>

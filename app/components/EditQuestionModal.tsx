@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import type { Question } from '~/types';
-import { updateQuestionByQId, validateQuestionData } from '~/utils/questionService';
-import { useTopics } from '~/contexts/TopicsContext';
-import { useAuth } from '~/contexts/AuthContext';
-import { FaTimes, FaPlus, FaTrash } from 'react-icons/fa';
+import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import type { Question } from "~/types";
+import {
+  updateQuestionByQId,
+  validateQuestionData,
+} from "~/utils/questionService";
+import { getTopicsFromSupabase, type TopicWithId } from "~/utils/topicService";
+import { FaTimes, FaPlus, FaTrash } from "react-icons/fa";
 
 interface EditQuestionModalProps {
   question: Question;
@@ -20,21 +22,48 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
   onSave,
 }) => {
   const { t } = useTranslation();
-  const { topics, loading: topicsLoading } = useTopics();
-  const { isAdmin } = useAuth();
-  const [editedQuestion, setEditedQuestion] = useState<Partial<Question>>(question);
+  const [topics, setTopics] = useState<TopicWithId[]>([]);
+  const [topicsLoading, setTopicsLoading] = useState(false);
+  const [editedQuestion, setEditedQuestion] =
+    useState<Partial<Question>>(question);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
-  const [selectedTopicIds, setSelectedTopicIds] = useState<number[]>(question.tId || []);
+  const [selectedTopicIds, setSelectedTopicIds] = useState<number[]>(
+    question.tId || [],
+  );
 
   // Update local selected topics when question changes
   useEffect(() => {
     setSelectedTopicIds(question.tId || []);
+    setEditedQuestion(question);
   }, [question]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let cancelled = false;
+    setTopicsLoading(true);
+    getTopicsFromSupabase()
+      .then((fetchedTopics) => {
+        if (!cancelled) setTopics(fetchedTopics);
+      })
+      .catch((err) => {
+        console.error("Error fetching topics for edit modal:", err);
+        if (!cancelled)
+          setError(t("errors.fetchTopicsFailed", "Failed to fetch topics."));
+      })
+      .finally(() => {
+        if (!cancelled) setTopicsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, t]);
+
   const handleInputChange = (field: keyof Question, value: any) => {
-    setEditedQuestion(prev => ({
+    setEditedQuestion((prev) => ({
       ...prev,
       [field]: value,
     }));
@@ -42,18 +71,18 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
   };
 
   const handleTopicToggle = (topicId: number) => {
-    setSelectedTopicIds(prev => {
+    setSelectedTopicIds((prev) => {
       if (prev.includes(topicId)) {
-        return prev.filter(id => id !== topicId);
+        return prev.filter((id) => id !== topicId);
       } else {
         return [...prev, topicId];
       }
     });
     // Update the edited question with new topics
-    setEditedQuestion(prev => ({
+    setEditedQuestion((prev) => ({
       ...prev,
       tId: selectedTopicIds.includes(topicId)
-        ? selectedTopicIds.filter(id => id !== topicId)
+        ? selectedTopicIds.filter((id) => id !== topicId)
         : [...selectedTopicIds, topicId],
     }));
   };
@@ -61,7 +90,7 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
   const handleChoiceChange = (index: number, value: string) => {
     const updatedChoices = [...(editedQuestion.choices || [])];
     updatedChoices[index] = value;
-    setEditedQuestion(prev => ({
+    setEditedQuestion((prev) => ({
       ...prev,
       choices: updatedChoices,
     }));
@@ -70,37 +99,41 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
   const handleStatementChange = (index: number, value: string) => {
     const updatedStatements = [...(editedQuestion.statements || [])];
     updatedStatements[index] = value;
-    setEditedQuestion(prev => ({
+    setEditedQuestion((prev) => ({
       ...prev,
       statements: updatedStatements,
     }));
   };
 
   const addChoice = () => {
-    setEditedQuestion(prev => ({
+    setEditedQuestion((prev) => ({
       ...prev,
-      choices: [...(prev.choices || []), ''],
+      choices: [...(prev.choices || []), ""],
     }));
   };
 
   const removeChoice = (index: number) => {
-    const updatedChoices = (editedQuestion.choices || []).filter((_, i) => i !== index);
-    setEditedQuestion(prev => ({
+    const updatedChoices = (editedQuestion.choices || []).filter(
+      (_, i) => i !== index,
+    );
+    setEditedQuestion((prev) => ({
       ...prev,
       choices: updatedChoices,
     }));
   };
 
   const addStatement = () => {
-    setEditedQuestion(prev => ({
+    setEditedQuestion((prev) => ({
       ...prev,
-      statements: [...(prev.statements || []), ''],
+      statements: [...(prev.statements || []), ""],
     }));
   };
 
   const removeStatement = (index: number) => {
-    const updatedStatements = (editedQuestion.statements || []).filter((_, i) => i !== index);
-    setEditedQuestion(prev => ({
+    const updatedStatements = (editedQuestion.statements || []).filter(
+      (_, i) => i !== index,
+    );
+    setEditedQuestion((prev) => ({
       ...prev,
       statements: updatedStatements,
     }));
@@ -136,7 +169,7 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
 
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save question');
+      setError(err instanceof Error ? err.message : "Failed to save question");
     } finally {
       setLoading(false);
     }
@@ -149,7 +182,7 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
       <div className="modal-box w-11/12 max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-4">
           <h3 className="font-bold text-lg">
-            {t('modal.editQuestion', 'Edit Question')} (ID: {question.qId})
+            {t("modal.editQuestion", "Edit Question")} (ID: {question.qId})
           </h3>
           <button
             onClick={onClose}
@@ -174,8 +207,10 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
               <input
                 type="number"
                 className="input input-bordered input-sm"
-                value={editedQuestion.year || ''}
-                onChange={(e) => handleInputChange('year', parseInt(e.target.value, 10))}
+                value={editedQuestion.year || ""}
+                onChange={(e) =>
+                  handleInputChange("year", parseInt(e.target.value, 10))
+                }
                 disabled={loading}
               />
             </div>
@@ -188,8 +223,10 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
               <input
                 type="number"
                 className="input input-bordered input-sm"
-                value={editedQuestion.qNum || ''}
-                onChange={(e) => handleInputChange('qNum', parseInt(e.target.value, 10))}
+                value={editedQuestion.qNum || ""}
+                onChange={(e) =>
+                  handleInputChange("qNum", parseInt(e.target.value, 10))
+                }
                 disabled={loading}
               />
             </div>
@@ -202,8 +239,10 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
               <input
                 type="number"
                 className="input input-bordered input-sm"
-                value={editedQuestion.paper || ''}
-                onChange={(e) => handleInputChange('paper', parseInt(e.target.value, 10))}
+                value={editedQuestion.paper || ""}
+                onChange={(e) =>
+                  handleInputChange("paper", parseInt(e.target.value, 10))
+                }
                 disabled={loading}
               />
             </div>
@@ -217,8 +256,10 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
                 type="number"
                 className="input input-bordered input-sm"
                 step="0.1"
-                value={editedQuestion.hkPercent || ''}
-                onChange={(e) => handleInputChange('hkPercent', parseFloat(e.target.value))}
+                value={editedQuestion.hkPercent || ""}
+                onChange={(e) =>
+                  handleInputChange("hkPercent", parseFloat(e.target.value))
+                }
                 disabled={loading}
               />
             </div>
@@ -228,7 +269,9 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
         {/* Topics Selector */}
         <div className="form-control mb-4">
           <label className="label">
-            <span className="label-text font-semibold">{t('modal.topics', 'Topics')}</span>
+            <span className="label-text font-semibold">
+              {t("modal.topics", "Topics")}
+            </span>
           </label>
           {topicsLoading ? (
             <div className="text-center py-4">
@@ -236,7 +279,7 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
             </div>
           ) : topics.length > 0 ? (
             <div className="grid grid-cols-1 gap-y-2 bg-base-200 p-3 rounded max-h-64 overflow-y-auto">
-              {topics.map(topic => (
+              {topics.map((topic) => (
                 <label key={topic.tId} className="label cursor-pointer gap-2">
                   <input
                     type="checkbox"
@@ -252,20 +295,24 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
               ))}
             </div>
           ) : (
-            <div className="text-center py-4 text-base-content/60">No topics available</div>
+            <div className="text-center py-4 text-base-content/60">
+              No topics available
+            </div>
           )}
         </div>
 
         {/* Question Text */}
         <div className="form-control mb-4">
           <label className="label">
-            <span className="label-text">{t('modal.questionText', 'Question Text')}</span>
+            <span className="label-text">
+              {t("modal.questionText", "Question Text")}
+            </span>
           </label>
           <textarea
             className="textarea textarea-bordered"
             rows={3}
-            value={editedQuestion.qText || ''}
-            onChange={(e) => handleInputChange('qText', e.target.value)}
+            value={editedQuestion.qText || ""}
+            onChange={(e) => handleInputChange("qText", e.target.value)}
             disabled={loading}
             placeholder="Enter question text..."
           />
@@ -275,7 +322,9 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
         {editedQuestion.isStatements && (
           <div className="form-control mb-4">
             <label className="label">
-              <span className="label-text">{t('modal.statements', 'Statements')}</span>
+              <span className="label-text">
+                {t("modal.statements", "Statements")}
+              </span>
               <button
                 className="btn btn-xs btn-primary"
                 onClick={addStatement}
@@ -287,11 +336,13 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
             <div className="space-y-2">
               {(editedQuestion.statements || []).map((stmt, idx) => (
                 <div key={idx} className="flex gap-2">
-                  <span className="label-text flex-none pt-2">{String.fromCharCode(73 + idx)}.</span>
+                  <span className="label-text flex-none pt-2">
+                    {String.fromCharCode(73 + idx)}.
+                  </span>
                   <textarea
                     className="textarea textarea-bordered flex-1"
                     rows={2}
-                    value={stmt || ''}
+                    value={stmt || ""}
                     onChange={(e) => handleStatementChange(idx, e.target.value)}
                     disabled={loading}
                     placeholder={`Statement ${idx + 1}...`}
@@ -312,7 +363,7 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
         {/* Choices */}
         <div className="form-control mb-4">
           <label className="label">
-            <span className="label-text">{t('modal.choices', 'Choices')}</span>
+            <span className="label-text">{t("modal.choices", "Choices")}</span>
             <button
               className="btn btn-xs btn-primary"
               onClick={addChoice}
@@ -324,11 +375,13 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
           <div className="space-y-2">
             {(editedQuestion.choices || []).map((choice, idx) => (
               <div key={idx} className="flex gap-2">
-                <span className="label-text flex-none pt-2">{String.fromCharCode(65 + idx)}.</span>
+                <span className="label-text flex-none pt-2">
+                  {String.fromCharCode(65 + idx)}.
+                </span>
                 <textarea
                   className="textarea textarea-bordered flex-1"
                   rows={2}
-                  value={choice || ''}
+                  value={choice || ""}
                   onChange={(e) => handleChoiceChange(idx, e.target.value)}
                   disabled={loading}
                   placeholder={`Choice ${String.fromCharCode(65 + idx)}...`}
@@ -348,13 +401,13 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
         {/* Answer */}
         <div className="form-control mb-4">
           <label className="label">
-            <span className="label-text">{t('modal.answer', 'Answer')}</span>
+            <span className="label-text">{t("modal.answer", "Answer")}</span>
           </label>
           <input
             type="text"
             className="input input-bordered"
-            value={editedQuestion.ans || ''}
-            onChange={(e) => handleInputChange('ans', e.target.value)}
+            value={editedQuestion.ans || ""}
+            onChange={(e) => handleInputChange("ans", e.target.value)}
             disabled={loading}
             placeholder="e.g., A, B, C, D..."
           />
@@ -379,12 +432,8 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
 
         {/* Action Buttons */}
         <div className="modal-action">
-          <button
-            className="btn"
-            onClick={onClose}
-            disabled={loading}
-          >
-            {t('modal.cancel', 'Cancel')}
+          <button className="btn" onClick={onClose} disabled={loading}>
+            {t("modal.cancel", "Cancel")}
           </button>
           <button
             className="btn btn-primary"
@@ -397,7 +446,7 @@ const EditQuestionModal: React.FC<EditQuestionModalProps> = ({
                 Saving...
               </>
             ) : (
-              t('modal.save', 'Save Changes')
+              t("modal.save", "Save Changes")
             )}
           </button>
         </div>

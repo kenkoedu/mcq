@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { collection, getFirestore } from "firebase/firestore";
-import type { Question, Topic, Textbook } from "~/types";
+import type { Textbook } from "~/types";
 import type { CollectionReference } from "firebase/firestore";
 
 // Read Firebase config from environment variables
@@ -20,8 +20,9 @@ if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-const questionsCollection = collection(db, "questions") as CollectionReference<Question>; // Cast to CollectionReference<Question>
-const topicsCollection = collection(db, "topics") as CollectionReference<Topic>; // Cast to CollectionReference<Question>
-const textbooksCollection = collection(db, "textbooks") as CollectionReference<Textbook>; // Cast to CollectionReference<Question>
+const textbooksCollection = collection(
+  db,
+  "textbooks",
+) as CollectionReference<Textbook>; // Cast to CollectionReference<Question>
 
-export { db, questionsCollection, topicsCollection, textbooksCollection };
+export { db, textbooksCollection };

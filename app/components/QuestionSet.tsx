@@ -38,7 +38,7 @@ export default function QuestionSet({
       )}
 
       {sortedQuestions.map((question, index) => (
-        <div key={question.qId} className="break-inside-avoid mb-4">
+        <div key={question.qId} className="break-inside-avoid mb-2">
           <QuestionCard
             question={question}
             index={index}
